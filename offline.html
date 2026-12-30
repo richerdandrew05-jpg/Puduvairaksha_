@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base id="appBase" href="/">
+  <script>
+    (function () {
+      var base = location.hostname.endsWith('.github.io') ? '/Puduvai_Raksha/' : '/';
+      document.getElementById('appBase').setAttribute('href', base);
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0D2C4D">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <title>Offline | Puduvai Raksha</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <main class="page-wrap" style="max-width:620px;margin:6vh auto">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+      <img src="assets/icons/ami-avatar.png" alt="Ami" style="width:68px;height:68px;border-radius:50%;border:3px solid #F4B829;background:#0D2C4D">
+      <div>
+        <div class="eyebrow" style="margin:0">Puduvai Raksha</div>
+        <h1 style="font-size:clamp(26px,6vw,36px);line-height:1.1;margin:4px 0 0;color:#0D2C4D;font-family:var(--display)">You are offline</h1>
+      </div>
+    </div>
+    <p style="line-height:1.65;color:#3D5568;font-size:14.5px">Previously opened parking information, shuttle routes, Do's &amp; Don'ts, and emergency numbers may remain cached on your phone. This static website does not send incident reports. In an emergency, call <strong>112</strong> directly.</p>
+    <div class="card" style="margin:18px 0;background:#FDECEE;border-color:#F2B5BC">
+      <strong style="color:#8A1C27">Emergency Numbers (Direct Phone Call)</strong>
+      <div class="btn-row" style="margin-top:12px">
+        <a class="btn btn-danger" href="tel:112">☎ Call 112</a>
+        <a class="btn btn-navy" href="tel:108">108 Ambulance</a>
+        <a class="btn btn-secondary" href="tel:1093">1093 Coastal Police</a>
+        <a class="btn btn-secondary" href="tel:9489205029">94892 05029 Traffic</a>
+        <a class="btn btn-secondary" href="tel:181">181 Women</a>
+        <a class="btn btn-secondary" href="tel:1098">1098 Childline</a>
+        <a class="btn btn-secondary" href="tel:1930">1930 Cyber Crime</a>
+      </div>
+    </div>
+    <a class="btn btn-primary" href="./index.html">Open the saved guide</a>
+  </main>
+</body>
+</html>

@@ -1,0 +1,2226 @@
+{
+  "generated_at": "2026-12-29T07:30:00+00:00",
+  "emergency_contacts": [
+    {
+      "code": "112",
+      "name": "National Emergency (ERSS)",
+      "category": "all",
+      "desc": "Police, Fire & Ambulance — 24×7 from any phone",
+      "priority": 1
+    },
+    {
+      "code": "108",
+      "name": "Ambulance / Medical",
+      "category": "medical",
+      "desc": "Hurt, ill, accident or animal bite (rabies vaccine same day)",
+      "priority": 2
+    },
+    {
+      "code": "100",
+      "name": "Police Control Room",
+      "category": "police",
+      "desc": "Urgent law enforcement & safety assistance",
+      "priority": 3
+    },
+    {
+      "code": "101",
+      "name": "Fire & Rescue",
+      "category": "fire",
+      "desc": "Fire, rescue & hazardous emergencies",
+      "priority": 4
+    },
+    {
+      "code": "1093",
+      "name": "Coastal Police",
+      "category": "sea",
+      "desc": "Someone in trouble in the sea — do NOT jump in",
+      "priority": 5
+    },
+    {
+      "code": "1554",
+      "name": "Coast Guard Rescue",
+      "category": "sea",
+      "desc": "Sea & maritime rescue emergencies",
+      "priority": 6
+    },
+    {
+      "code": "9489205029",
+      "display": "94892 05029",
+      "name": "Parking & Traffic Helpline",
+      "category": "traffic",
+      "desc": "Traffic Police (East) & New Year parking/shuttle helpline",
+      "priority": 7
+    },
+    {
+      "code": "1073",
+      "name": "Traffic Police (Toll Free)",
+      "category": "traffic",
+      "desc": "Traffic congestion, road blocks & diversion help",
+      "priority": 8
+    },
+    {
+      "code": "181",
+      "name": "Women Helpline",
+      "category": "women",
+      "desc": "24×7 safety & support helpline for women",
+      "priority": 9
+    },
+    {
+      "code": "1098",
+      "name": "Childline India",
+      "category": "child",
+      "desc": "24×7 missing or distressed child assistance",
+      "priority": 10
+    },
+    {
+      "code": "1930",
+      "name": "Cyber Crime Helpline",
+      "category": "fraud",
+      "desc": "Money taken online / UPI / booking fraud — call immediately",
+      "priority": 11
+    },
+    {
+      "code": "1077",
+      "name": "Collectorate Control Room",
+      "category": "all",
+      "desc": "District disaster & emergency coordination",
+      "priority": 12
+    },
+    {
+      "code": "1363",
+      "name": "Tourist Helpline (12 Languages)",
+      "category": "tourist",
+      "desc": "24×7 Ministry of Tourism multilingual support",
+      "priority": 13
+    },
+    {
+      "code": "139",
+      "name": "Railway Helpline",
+      "category": "transport",
+      "desc": "Trouble on a train or station assistance",
+      "priority": 14
+    },
+    {
+      "code": "0413-2336050",
+      "name": "IGGGH&PGI Govt Hospital",
+      "category": "hospital",
+      "desc": "Indira Gandhi Govt General Hospital, near Promenade",
+      "priority": 15
+    },
+    {
+      "code": "0413-2296000",
+      "name": "JIPMER Hospital",
+      "category": "hospital",
+      "desc": "Gorimedu — 24×7 trauma & emergency care",
+      "priority": 16
+    },
+    {
+      "code": "0413-2358570",
+      "name": "Dept. of Tourism, Puducherry",
+      "category": "tourist",
+      "desc": "Official visitor information enquiries",
+      "priority": 17
+    }
+  ],
+  "places": [
+    {
+      "id": 25,
+      "category": "beach",
+      "name": "Auroville Beach",
+      "zone": "Bommayapalayam",
+      "lat": 11.9922,
+      "lon": 79.852,
+      "summary": "Wide, family-friendly beach known for sunrise views and relaxed coastal atmosphere.",
+      "tips": "Keep valuables close and leave before dark when lighting is minimal.",
+      "best_time": "6:00 AM – 9:00 AM",
+      "entry_fee": "Free",
+      "accessibility": "Direct road approach; sandy shore.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 23,
+      "category": "beach",
+      "name": "Paradise Beach (Chunnambar)",
+      "zone": "Chunnambar / Nonankuppam",
+      "lat": 11.8806,
+      "lon": 79.8199,
+      "summary": "Clean sandy spit reached by boat across the Chunnambar backwaters, popular with families.",
+      "tips": "Wear a life jacket on boats; swim only where lifeguards are on duty. Check last boat timing.",
+      "best_time": "9:00 AM – 4:30 PM",
+      "entry_fee": "Paid boat ticket (confirm at jetty)",
+      "accessibility": "Boat jetty transfer; limited step-free access on sand.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 22,
+      "category": "beach",
+      "name": "Promenade Beach (Rock Beach)",
+      "zone": "White Town",
+      "lat": 11.9325,
+      "lon": 79.8359,
+      "summary": "Iconic 1.5 km coastal boulevard lined with colonial lamps, statues, and evening sea breezes.",
+      "tips": "Rocky shore, NOT a bathing beach. No midnight or New Year morning dip — waves break on slippery stones.",
+      "best_time": "5:30 AM – 8:00 AM & 5:30 PM – 9:30 PM",
+      "entry_fee": "Free",
+      "accessibility": "Step-free promenade pavement; accessible benches.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 24,
+      "category": "beach",
+      "name": "Serenity Beach",
+      "zone": "Kottakuppam (North)",
+      "lat": 11.9708,
+      "lon": 79.8442,
+      "summary": "Quiet golden shoreline with fishing boats, surf breaks, and small coastal cafes.",
+      "tips": "Strong currents — no lifeguard means no bathing. Keep bags off the sand.",
+      "best_time": "6:00 AM – 9:30 AM & 4:30 PM – 6:30 PM",
+      "entry_fee": "Free",
+      "accessibility": "Open sandy access.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 41,
+      "category": "culture",
+      "name": "Auroville (Matrimandir Area)",
+      "zone": "Viluppuram / Border (TN)",
+      "lat": 12.0069,
+      "lon": 79.8106,
+      "summary": "A living international community mostly across the border in Tamil Nadu.",
+      "tips": "Visiting inside Matrimandir requires advance booking.",
+      "best_time": "9:00 AM – 4:30 PM",
+      "entry_fee": "Free viewing point",
+      "accessibility": "Shaded paths.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 40,
+      "category": "culture",
+      "name": "Botanical Garden",
+      "zone": "Maraimalai Adigal Salai",
+      "lat": 11.9303,
+      "lon": 79.8224,
+      "summary": "Historic French-era garden with rare trees, shaded avenues, and family-friendly lawns.",
+      "tips": "Ideal cooler afternoon stroll for children and seniors.",
+      "best_time": "10:00 AM – 5:00 PM",
+      "entry_fee": "Nominal fee (confirm locally)",
+      "accessibility": "Wide flat pathways.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 38,
+      "category": "culture",
+      "name": "Sri Aurobindo Ashram",
+      "zone": "Marine Street",
+      "lat": 11.9366,
+      "lon": 79.8341,
+      "summary": "Serene spiritual community and samadhi courtyard visited by travellers seeking quiet reflection.",
+      "tips": "Strict silence observed; switch mobile phones off inside. Follow photography signs.",
+      "best_time": "8:00 AM – 12:00 PM & 2:00 PM – 6:00 PM",
+      "entry_fee": "Free",
+      "accessibility": "Flat courtyard access.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 39,
+      "category": "culture",
+      "name": "Tamil Quarter (Heritage Town)",
+      "zone": "Kuruchikuppam / Vysial St",
+      "lat": 11.9378,
+      "lon": 79.828,
+      "summary": "Traditional pillared verandas (thinnai), hand-painted kolam patterns, and historic temples.",
+      "tips": "Walk respectfully; ask permission before photographing residents or doorways.",
+      "best_time": "6:30 AM – 9:30 AM",
+      "entry_fee": "Free",
+      "accessibility": "Level residential streets.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 42,
+      "category": "event",
+      "name": "New Year 2027 Promenade Celebration",
+      "zone": "Beach Road / White Town",
+      "lat": 11.9325,
+      "lon": 79.8359,
+      "summary": "Pedestrian Paradise on 31 Dec 2026. Park in the 10 marked lots and ride the shuttle to Ambour Salai.",
+      "tips": "No entry without police pass from 2:00 PM (31 Dec) to 9:00 AM (1 Jan). Leave before midnight rush.",
+      "best_time": "31 Dec 2026 – 1 Jan 2027",
+      "entry_fee": "Free public access",
+      "accessibility": "Pedestrian-only zone.",
+      "verified_status": "pending_police_approval"
+    },
+    {
+      "id": 35,
+      "category": "food",
+      "name": "French Quarter Boulangeries & Cafes",
+      "zone": "White Town",
+      "lat": 11.9329,
+      "lon": 79.8344,
+      "summary": "Artisanal croissants, filter coffee, crepes, and fusion Indo-French coastal cuisine.",
+      "tips": "Peak weekend queues occur between 9:00 AM and 12:30 PM.",
+      "best_time": "8:00 AM – 10:00 PM",
+      "entry_fee": "Varies by venue",
+      "accessibility": "Varies; many ground-floor cafes.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 37,
+      "category": "food",
+      "name": "Goubert Market Fresh Produce Walk",
+      "zone": "Goubert Market",
+      "lat": 11.9383,
+      "lon": 79.8257,
+      "summary": "Bustling morning market showcasing local spices, flowers, tropical fruit, and coastal snacks.",
+      "tips": "Visit early before heat rises; keep bag in front in busy aisles.",
+      "best_time": "6:30 AM – 10:30 AM",
+      "entry_fee": "Free to browse",
+      "accessibility": "Crowded narrow lanes.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 36,
+      "category": "food",
+      "name": "Tamil Quarter Messes & Tiffin Streets",
+      "zone": "Heritage Town / Mission St",
+      "lat": 11.9364,
+      "lon": 79.8286,
+      "summary": "Authentic dosas, idiyappam, Chettinad meals, and strong brass-tumbler filter coffee.",
+      "tips": "Great budget-friendly dining with vegetarian and coastal options.",
+      "best_time": "7:00 AM – 10:00 PM",
+      "entry_fee": "Budget friendly",
+      "accessibility": "Street-level seating.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 27,
+      "category": "heritage",
+      "name": "Basilica of the Sacred Heart of Jesus",
+      "zone": "Subbiah Salai",
+      "lat": 11.9258,
+      "lon": 79.827,
+      "summary": "Neo-Gothic church with vibrant stained-glass panels. Special New Year Mass traffic plan applies.",
+      "tips": "Cover shoulders and knees, maintain silence inside, check Mass timings locally.",
+      "best_time": "5:30 AM – 12:00 PM & 4:00 PM – 8:00 PM",
+      "entry_fee": "Free",
+      "accessibility": "Ground-level entry available.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 29,
+      "category": "heritage",
+      "name": "Bharathi Park & Aayi Mandapam",
+      "zone": "White Town",
+      "lat": 11.9333,
+      "lon": 79.8336,
+      "summary": "Shaded central heritage park anchored by the white Greco-Roman Aayi Mandapam monument.",
+      "tips": "Calm landmark for family meeting points away from dense seafront pinch points.",
+      "best_time": "6:00 AM – 8:00 PM",
+      "entry_fee": "Free",
+      "accessibility": "Wide paved walkways and shaded seating.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 28,
+      "category": "heritage",
+      "name": "Notre Dame des Anges Church",
+      "zone": "Dumas Street",
+      "lat": 11.9306,
+      "lon": 79.8351,
+      "summary": "Historic salmon-pink and white coastal church facing the Bay of Bengal (Dumas Church).",
+      "tips": "Special traffic regulation applies for New Year Mass.",
+      "best_time": "6:30 AM – 12:00 PM & 4:00 PM – 7:30 PM",
+      "entry_fee": "Free",
+      "accessibility": "Ramp access at side entry; check locally.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 30,
+      "category": "heritage",
+      "name": "Puducherry Museum",
+      "zone": "Saint Louis Street",
+      "lat": 11.9347,
+      "lon": 79.8342,
+      "summary": "Houses Arikamedu Roman trade artifacts, Chola bronzes, and French colonial memorabilia.",
+      "tips": "Typically closed on Mondays and public holidays — verify opening status locally.",
+      "best_time": "9:00 AM – 6:30 PM",
+      "entry_fee": "Nominal entry fee (confirm at counter)",
+      "accessibility": "Ground-floor galleries accessible.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 26,
+      "category": "heritage",
+      "name": "White Town (French Quarter)",
+      "zone": "White Town",
+      "lat": 11.9344,
+      "lon": 79.833,
+      "summary": "Grid of mustard-yellow colonial villas, bougainvillea walls, shaded courtyards, and heritage cafes.",
+      "tips": "Pedestrian Paradise on 31 Dec (closed to vehicles 2:00 PM – 1 Jan 9:00 AM without pass). Respect residents sleeping behind those yellow walls.",
+      "best_time": "6:30 AM – 10:30 AM & 4:00 PM – 7:00 PM",
+      "entry_fee": "Free",
+      "accessibility": "Mostly flat streets; narrow uneven footpaths in places.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 32,
+      "category": "hidden",
+      "name": "Arikamedu Archaeological Site",
+      "zone": "Ariyankuppam",
+      "lat": 11.9016,
+      "lon": 79.8206,
+      "summary": "Ancient Indo-Roman coastal trading port ruins nestled along the Ariyankuppam River.",
+      "tips": "Visit in daylight with a companion; carry water.",
+      "best_time": "7:00 AM – 10:00 AM",
+      "entry_fee": "Free",
+      "accessibility": "Uneven dirt trails.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 34,
+      "category": "hidden",
+      "name": "Chunnambar Mangrove Backwaters",
+      "zone": "Ariyankuppam",
+      "lat": 11.8891,
+      "lon": 79.811,
+      "summary": "Lush estuarine mangrove channels accessible via short boat rides away from the town rush.",
+      "tips": "Prefer authorised boat operators and always wear life jackets.",
+      "best_time": "9:00 AM – 4:00 PM",
+      "entry_fee": "Paid boating",
+      "accessibility": "Jetty platform boarding.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 33,
+      "category": "hidden",
+      "name": "Cluny Embroidery Centre & Courtyards",
+      "zone": "Romain Rolland Street",
+      "lat": 11.9316,
+      "lon": 79.8323,
+      "summary": "Quiet heritage courtyard run by local artisans preserving classic French embroidery craft.",
+      "tips": "Confirm visiting hours; ask before photographing work areas.",
+      "best_time": "9:00 AM – 12:30 PM & 2:30 PM – 5:00 PM",
+      "entry_fee": "Free entry",
+      "accessibility": "Single-level courtyard access.",
+      "verified_status": "reference_verify_locally"
+    },
+    {
+      "id": 31,
+      "category": "hidden",
+      "name": "Ousteri (Osudu) Lake Wetland",
+      "zone": "Osudu (West)",
+      "lat": 11.9462,
+      "lon": 79.7495,
+      "summary": "Tranquil bird sanctuary and freshwater lake ideal for sunrise walks and migratory bird watching.",
+      "tips": "Carry binoculars, stay on marked embankments, no single-use plastic.",
+      "best_time": "6:00 AM – 9:00 AM (Nov–Mar best)",
+      "entry_fee": "Free / check boat house fees",
+      "accessibility": "Flat embankment path.",
+      "verified_status": "reference_verify_locally"
+    }
+  ],
+  "itineraries": [
+    {
+      "id": 1,
+      "title": "Half-Day Heritage & Seafront",
+      "duration": "4 hours",
+      "audience": "First-time visitors & solo travellers",
+      "summary": "A gentle walkable loop linking colonial architecture, shaded parks, cafes, and the iconic seafront.",
+      "stops": [
+        "Bharathi Park & Aayi Mandapam",
+        "Puducherry Museum",
+        "White Town (French Quarter)",
+        "Notre Dame des Anges Church",
+        "Promenade Beach (Rock Beach)"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Full-Day Pondy Classics",
+      "duration": "8–9 hours",
+      "audience": "Families & couples",
+      "summary": "Balances French & Tamil heritage, authentic local food, quiet gardens, and evening promenade views.",
+      "stops": [
+        "Promenade Beach (Rock Beach)",
+        "Sri Aurobindo Ashram",
+        "French Quarter Boulangeries & Cafes",
+        "Tamil Quarter (Heritage Town)",
+        "Goubert Market Fresh Produce Walk",
+        "Botanical Garden",
+        "Basilica of the Sacred Heart of Jesus"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Nature & Hidden Gems",
+      "duration": "1 day",
+      "audience": "Explorers & photographers",
+      "summary": "Step outside the busy core to discover wetlands, ancient trade ruins, and quieter coastal stretches.",
+      "stops": [
+        "Ousteri (Osudu) Lake Wetland",
+        "Serenity Beach",
+        "Arikamedu Archaeological Site",
+        "Chunnambar Mangrove Backwaters",
+        "Paradise Beach (Chunnambar)"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Family-Safe Evening Loop",
+      "duration": "3 hours",
+      "audience": "Families with children & seniors",
+      "summary": "Short distances, wide flat footpaths, easy landmarks for meeting points, and close proximity to help desks.",
+      "stops": [
+        "Botanical Garden",
+        "Bharathi Park & Aayi Mandapam",
+        "Promenade Beach (Rock Beach)"
+      ]
+    }
+  ],
+  "facilities": [
+    {
+      "id": 31,
+      "type": "helpdesk",
+      "name": "Department of Tourism Info Centre",
+      "address": "Beach Road, Goubert Avenue",
+      "phone": "0413-2358570",
+      "hours": "9:00 AM – 5:30 PM (verify locally)",
+      "lat": 11.9284,
+      "lon": 79.8348,
+      "accessible": 1,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "Puducherry Official Directory / Existing Reference",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 32,
+      "type": "helpdesk",
+      "name": "Parking & Traffic Helpline Desk",
+      "address": "CCR & Traffic PS (East)",
+      "phone": "9489205029",
+      "hours": "New Year arrangements",
+      "lat": 11.9336,
+      "lon": 79.8354,
+      "accessible": 1,
+      "verified_status": "pending_police_approval",
+      "classification": "permanent",
+      "verification_source": "Puducherry Official Directory / Existing Reference",
+      "last_verified": "2026-12-29",
+      "status": "awaiting_confirmation"
+    },
+    {
+      "id": 20,
+      "type": "hospital",
+      "name": "IGGGH&PGI Govt General Hospital",
+      "address": "Victor Simonel Street, White Town",
+      "phone": "0413-2337070",
+      "hours": "24×7 Emergency · Green Corridor Destination",
+      "lat": 11.9318,
+      "lon": 79.8325,
+      "accessible": 1,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "py.gov.in Official Health Directory",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 21,
+      "type": "hospital",
+      "name": "JIPMER Hospital",
+      "address": "Dhanvantari Nagar, Gorimedu",
+      "phone": "0413-2296000",
+      "hours": "24×7 Emergency & Trauma",
+      "lat": 11.9545,
+      "lon": 79.7989,
+      "accessible": 1,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "Puducherry Official Directory / Existing Reference",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 22,
+      "type": "hospital",
+      "name": "Rajiv Gandhi Govt Women & Children Hospital",
+      "address": "Ellaipillaichavady",
+      "phone": "0413-2205950",
+      "hours": "24×7 Maternity & Pediatric",
+      "lat": 11.9374,
+      "lon": 79.807,
+      "accessible": 1,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "Puducherry Official Directory / Existing Reference",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 23,
+      "type": "pharmacy",
+      "name": "24×7 Govt Hospital Pharmacy Counter",
+      "address": "Near IGGGH Gate, White Town",
+      "phone": "108",
+      "hours": "24×7 (verify stock locally)",
+      "lat": 11.9318,
+      "lon": 79.8325,
+      "accessible": 1,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "Puducherry Official Directory / Existing Reference",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 24,
+      "type": "pharmacy",
+      "name": "Mission Street Medical Stores Cluster",
+      "address": "Mission Street, Heritage Town",
+      "phone": "",
+      "hours": "Typically 8:30 AM – 10:00 PM",
+      "lat": 11.9369,
+      "lon": 79.8294,
+      "accessible": 0,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "Puducherry Official Directory / Existing Reference",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 17,
+      "type": "police",
+      "name": "Grand Bazaar Police Station",
+      "address": "Nehru Street, Heritage Town",
+      "phone": "0413-2338876",
+      "hours": "24×7 (verify locally)",
+      "lat": 11.9364,
+      "lon": 79.8282,
+      "accessible": 1,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "py.gov.in Official Police Directory",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 18,
+      "type": "police",
+      "name": "Odiansalai Police Station",
+      "address": "Anna Salai, Puducherry",
+      "phone": "0413-2335400",
+      "hours": "24×7 (verify locally)",
+      "lat": 11.9301,
+      "lon": 79.824,
+      "accessible": 1,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "Puducherry Official Directory / Existing Reference",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 19,
+      "type": "police",
+      "name": "Traffic Police Booth (Promenade)",
+      "address": "Beach Road, near Gandhi Statue",
+      "phone": "1073",
+      "hours": "Peak hours / events (verify locally)",
+      "lat": 11.9325,
+      "lon": 79.8358,
+      "accessible": 1,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "Puducherry Official Directory / Existing Reference",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 26,
+      "type": "toilet",
+      "name": "Public Restroom — Bharathi Park",
+      "address": "Bharathi Park North Gate",
+      "phone": "",
+      "hours": "6:00 AM – 8:00 PM (verify locally)",
+      "lat": 11.9334,
+      "lon": 79.8334,
+      "accessible": 1,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "Puducherry Official Directory / Existing Reference",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 25,
+      "type": "toilet",
+      "name": "Public Restroom — Gandhi Statue Promenade",
+      "address": "Beach Road, White Town",
+      "phone": "",
+      "hours": "6:00 AM – 10:00 PM (verify locally)",
+      "lat": 11.9325,
+      "lon": 79.8357,
+      "accessible": 1,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "Puducherry Official Directory / Existing Reference",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 29,
+      "type": "transport",
+      "name": "Puducherry New Bus Stand",
+      "address": "Maraimalai Adigal Salai, Orleanpet",
+      "phone": "0413-2203666",
+      "hours": "24×7 · West Shuttle Line hub",
+      "lat": 11.9324,
+      "lon": 79.8162,
+      "accessible": 1,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "Puducherry Official Directory / Existing Reference",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 30,
+      "type": "transport",
+      "name": "Puducherry Railway Station",
+      "address": "Railway Station Road",
+      "phone": "139",
+      "hours": "24×7 station desk",
+      "lat": 11.9251,
+      "lon": 79.8279,
+      "accessible": 1,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "Puducherry Official Directory / Existing Reference",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 28,
+      "type": "water",
+      "name": "Drinking Water & Rest — Botanical Garden",
+      "address": "Maraimalai Adigal Salai",
+      "phone": "",
+      "hours": "Garden hours",
+      "lat": 11.9306,
+      "lon": 79.8229,
+      "accessible": 1,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "Puducherry Official Directory / Existing Reference",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 27,
+      "type": "water",
+      "name": "Safe Drinking Water Point — Promenade",
+      "address": "Near Gandhi Thidal, Beach Road",
+      "phone": "",
+      "hours": "Subject to municipal supply",
+      "lat": 11.9326,
+      "lon": 79.8357,
+      "accessible": 1,
+      "verified_status": "reference_verify_locally",
+      "classification": "permanent",
+      "verification_source": "Puducherry Official Directory / Existing Reference",
+      "last_verified": "2026-12-29",
+      "status": "confirmed_operational"
+    },
+    {
+      "id": 101,
+      "type": "hospital",
+      "name": "St. Joseph of Cluny Hospital",
+      "address": "No. 16, Rue Romain Rolland Street, White Town, Puducherry 605001",
+      "phone": "0413-2339513",
+      "hours": "24×7 Emergency & General Care",
+      "lat": 11.934,
+      "lon": 79.834,
+      "accessible": 1,
+      "accessibility_notes": "Ground-floor emergency entrance",
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "clunyhospitalpondy.org",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 102,
+      "type": "hospital",
+      "name": "East Coast Hospitals",
+      "address": "No. 1, Paris Nagar, Moolakulam, Puducherry 605010",
+      "phone": "0413-2297800",
+      "hours": "24×7 Emergency & Multi-Specialty",
+      "lat": 11.93111,
+      "lon": 79.77983,
+      "accessible": 1,
+      "accessibility_notes": "Wheelchair-accessible ramp & emergency bay",
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "eastcoasthospitals.com & CUJ Verified",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 103,
+      "type": "hospital",
+      "name": "New Year Medical Camp — Promenade / Gandhi Thidal",
+      "address": "Near Gandhi Thidal, Beach Road, White Town",
+      "phone": "108",
+      "hours": "31 Dec 2026 evening – 1 Jan 2027 morning (announced)",
+      "lat": 11.9325,
+      "lon": 79.8357,
+      "accessible": 1,
+      "accessibility_notes": "Street-level first-aid & ambulance standby",
+      "classification": "temporary",
+      "status": "announced",
+      "expires_at": "2027-01-01T12:00:00+05:30",
+      "verification_source": "Puducherry Health & Police New Year Plan",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 104,
+      "type": "pharmacy",
+      "name": "Apollo Pharmacy — Anna Salai (24 Hours)",
+      "address": "1st Floor, Anna Salai, near Perumal Koil Street, Puducherry 605001",
+      "phone": "",
+      "hours": "24 Hours (verify holiday stock locally)",
+      "lat": 11.9348,
+      "lon": 79.8265,
+      "accessible": 0,
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "Public Pharmacy Directory",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 105,
+      "type": "pharmacy",
+      "name": "Apollo Pharmacy — Bussy Street / Small Market (24 Hours)",
+      "address": "Lal Bahadur Shastri (Bussy) Street, near Small Market, Puducherry 605001",
+      "phone": "",
+      "hours": "24 Hours",
+      "lat": 11.9296,
+      "lon": 79.8292,
+      "accessible": 0,
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "Public Pharmacy Directory",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 106,
+      "type": "police",
+      "name": "Muthialpet Police Station",
+      "address": "M.G. Road, Muthialpet, Puducherry 605003",
+      "phone": "0413-2336066",
+      "hours": "24×7",
+      "lat": 11.9472,
+      "lon": 79.8314,
+      "accessible": 1,
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "py.gov.in Official Police Directory",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 107,
+      "type": "police",
+      "name": "Orleanpet Police Station",
+      "address": "Maraimalai Adigal Salai, near New Bus Stand, Orleanpet, Puducherry 605005",
+      "phone": "0413-2205657",
+      "hours": "24×7",
+      "lat": 11.9312,
+      "lon": 79.8179,
+      "accessible": 1,
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "py.gov.in Official Police Directory",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 108,
+      "type": "police",
+      "name": "Mudaliarpet Police Station",
+      "address": "Cuddalore Main Road, Mudaliarpet, Puducherry 605004",
+      "phone": "0413-2358065",
+      "hours": "24×7",
+      "lat": 11.9215,
+      "lon": 79.8156,
+      "accessible": 1,
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "py.gov.in Official Police Directory",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 109,
+      "type": "police",
+      "name": "Lawspet Police Station",
+      "address": "Lawspet Main Road, Lawspet, Puducherry 605008",
+      "phone": "0413-2234097",
+      "hours": "24×7",
+      "lat": 11.954,
+      "lon": 79.813,
+      "accessible": 1,
+      "classification": "permanent",
+      "status": "awaiting_confirmation",
+      "verification_source": "py.gov.in (phone verified; exact pin awaiting field check)",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 110,
+      "type": "helpdesk",
+      "name": "May I Help You & Missing Person Desk — Ambour Salai",
+      "address": "Ambour Salai Shuttle Drop Hub, White Town Border",
+      "phone": "9489205029",
+      "hours": "31 Dec 2026, 2:00 PM – 1 Jan 2027, 9:00 AM",
+      "lat": 11.9328,
+      "lon": 79.8321,
+      "accessible": 1,
+      "classification": "temporary",
+      "status": "announced",
+      "expires_at": "2027-01-01T12:00:00+05:30",
+      "verification_source": "Puducherry Police New Year Plan",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 111,
+      "type": "transport",
+      "name": "Puducherry Airport (Lawspet)",
+      "address": "Airports Authority of India, Lawspet, Puducherry 605008",
+      "phone": "0413-2255506",
+      "hours": "Flight operating hours",
+      "lat": 11.9672,
+      "lon": 79.8114,
+      "accessible": 1,
+      "accessibility_notes": "Wheelchair assistance available via AAI terminal",
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "aai.aero.in Official Coordinates & Phone",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 112,
+      "type": "transport",
+      "name": "Old Bus Stand Transit Hub",
+      "address": "Anna Salai / Maraimalai Adigal Salai, Odiansalai, Puducherry",
+      "phone": "",
+      "hours": "24×7 · West Shuttle Line stop",
+      "lat": 11.92975,
+      "lon": 79.824,
+      "accessible": 1,
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "Mapcarta Verified Coordinates",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 113,
+      "type": "toilet",
+      "name": "Smart Public Toilet — Dupleix Statue / Beach Road",
+      "address": "Beach Road, near Dupleix Statue, White Town",
+      "phone": "",
+      "hours": "6:00 AM – 10:00 PM (extended on 31 Dec)",
+      "lat": 11.9291,
+      "lon": 79.8354,
+      "accessible": 1,
+      "accessibility_notes": "Ladies', gents' & accessible cubicles (SBM 2.0)",
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "Puducherry Municipality / Smart City",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 114,
+      "type": "toilet",
+      "name": "Public Toilet — Goubert Market (Grand Bazaar)",
+      "address": "Goubert Market Complex, J.N. Street & M.G. Road",
+      "phone": "",
+      "hours": "6:00 AM – 9:30 PM",
+      "lat": 11.93579,
+      "lon": 79.82829,
+      "accessible": 0,
+      "accessibility_notes": "Pay-and-use ladies' & gents' block",
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "Puducherry Municipality",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 115,
+      "type": "toilet",
+      "name": "Public Toilet — New Bus Stand",
+      "address": "Maraimalai Adigal Salai, Orleanpet",
+      "phone": "",
+      "hours": "24×7 Pay-and-use",
+      "lat": 11.9324,
+      "lon": 79.8162,
+      "accessible": 1,
+      "accessibility_notes": "Ladies', gents' & accessible stalls",
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "PRTC / Municipality",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 116,
+      "type": "toilet",
+      "name": "Temporary Mobile Toilets — Pondy Marina Parking",
+      "address": "Pondy Marina Parking Ground, near New Lighthouse",
+      "phone": "",
+      "hours": "31 Dec 2026 – 1 Jan 2027 (announced)",
+      "lat": 11.91323,
+      "lon": 79.82929,
+      "accessible": 1,
+      "accessibility_notes": "Temporary mobile bio-toilets for New Year visitors",
+      "classification": "temporary",
+      "status": "announced",
+      "expires_at": "2027-01-02T12:00:00+05:30",
+      "verification_source": "Puducherry Municipality New Year Arrangement",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 117,
+      "type": "fire",
+      "name": "Puducherry Fire & Rescue Station",
+      "address": "Puducherry Fire Service (Main Town)",
+      "phone": "0413-2336238",
+      "hours": "24×7 Emergency (Dial 101 / 112)",
+      "lat": 11.9315,
+      "lon": 79.8298,
+      "accessible": 1,
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "py.gov.in Fire Service Department",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 118,
+      "type": "fuel",
+      "name": "IndianOil — S. Lakshmi Agencies (24 Hours)",
+      "address": "Maraimalai Adigal Salai, near New Bus Stand, Puducherry",
+      "phone": "",
+      "hours": "24 Hours",
+      "lat": 11.9322,
+      "lon": 79.8185,
+      "accessible": 1,
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "iocl.com Locator",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 119,
+      "type": "fuel",
+      "name": "HP Petrol Pump — Subbiah Salai",
+      "address": "Subbiah Salai, South Boulevard, near White Town",
+      "phone": "",
+      "hours": "6:00 AM – 10:00 PM (verify locally)",
+      "lat": 11.9265,
+      "lon": 79.8325,
+      "accessible": 1,
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "Public Fuel Station Directory",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 120,
+      "type": "fuel",
+      "name": "HP Petrol Pump — Bussy Street",
+      "address": "254, Lal Bahadur Shastri (Bussy) Street, Puducherry",
+      "phone": "",
+      "hours": "6:00 AM – 10:00 PM (verify locally)",
+      "lat": 11.9297,
+      "lon": 79.8286,
+      "accessible": 1,
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "Public Fuel Station Directory",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 121,
+      "type": "rest",
+      "name": "Bharathi Park Shaded Waiting & Baby-Friendly Zone",
+      "address": "Bharathi Park, White Town, Puducherry",
+      "phone": "",
+      "hours": "6:00 AM – 8:00 PM",
+      "lat": 11.9333,
+      "lon": 79.8336,
+      "accessible": 1,
+      "accessibility_notes": "Step-free paved walkways, shaded benches",
+      "classification": "permanent",
+      "status": "confirmed_operational",
+      "verification_source": "Puducherry Tourism & Police Advisory",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": 122,
+      "type": "atm",
+      "name": "SBI & Bank ATM Cluster — Rue Romain Rolland / White Town",
+      "address": "Rue Romain Rolland & Mission Street junctions, Puducherry 605001",
+      "phone": "",
+      "hours": "24×7 (cash availability varies on holidays)",
+      "lat": 11.933,
+      "lon": 79.8338,
+      "accessible": 0,
+      "classification": "permanent",
+      "status": "awaiting_confirmation",
+      "verification_source": "Public Banking Directory (confirm exact ATM cash status on 31 Dec)",
+      "last_verified": "2026-12-29"
+    }
+  ],
+  "parking": [
+    {
+      "id": 11,
+      "name": "New Port, Uppalam",
+      "zone": "South / Uppalam",
+      "lat": 11.9176,
+      "lon": 79.825,
+      "vehicle_types": "heavy,4W,2W",
+      "fee_type": "free",
+      "charges": "Designated New Year lot — confirm signage on site",
+      "timings": "31 Dec morning – 1 Jan",
+      "capacity_note": "200 heavy vehicles, 300 cars & 1,500 two-wheelers · South Shuttle Line",
+      "availability_status": "open",
+      "data_source": "Puducherry Police Traffic Plan (Dec 2026)",
+      "last_updated": "2026-12-28T13:25:05+00:00",
+      "is_stale": false,
+      "lot_no": 1,
+      "how_to_find": "Inside the port area, off Uppalam Road",
+      "map_url": "assets/parking/map-p1.jpg",
+      "photo_url": "",
+      "photo_credit": "",
+      "photo_source": "",
+      "photo_caption": "",
+      "photo_kind": "",
+      "entrance_lat": 11.9178,
+      "entrance_lon": 79.8248,
+      "status": "announced",
+      "last_verified": "2026-12-29",
+      "expires_at": "2027-01-02T12:00:00+05:30",
+      "qr_url": "https://www.google.com/maps/dir/?api=1&destination=11.9178,79.8248&travelmode=driving",
+      "walking_url": "https://www.google.com/maps/dir/?api=1&destination=11.9176,79.8250&travelmode=walking",
+      "driving_url": "https://www.google.com/maps/dir/?api=1&destination=11.9178,79.8248&travelmode=driving",
+      "total_slots": 2000,
+      "available_slots": 2000,
+      "slots_source": "Official Parking Lots Identified table",
+      "capacity_heavy": 200,
+      "capacity_cars": 300,
+      "capacity_2w": 1500,
+      "capacity_detail": "200 heavy vehicles, 300 cars & 1,500 two-wheelers"
+    },
+    {
+      "id": 12,
+      "name": "Pondy Marina",
+      "zone": "South / Beach Road Ext.",
+      "lat": 11.91323,
+      "lon": 79.82929,
+      "vehicle_types": "heavy,4W,2W",
+      "fee_type": "free",
+      "charges": "Designated New Year lot — confirm signage on site",
+      "timings": "31 Dec morning – 1 Jan",
+      "capacity_note": "2,500 heavy vehicles*, 400 cars & 2,000 two-wheelers · South Shuttle Line",
+      "availability_status": "open",
+      "data_source": "Puducherry Police Traffic Plan & Mapcarta Verified",
+      "last_updated": "2026-12-28T13:25:05+00:00",
+      "is_stale": false,
+      "lot_no": 2,
+      "how_to_find": "South of the new lighthouse, beside the beach",
+      "map_url": "assets/parking/map-p2.jpg",
+      "photo_url": "assets/parking/landmark-lighthouse.jpg",
+      "photo_credit": "Navaneethakrishnan Udayakumar, CC BY-SA 4.0",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Pondicherry_Lighthouse.jpg",
+      "photo_caption": "New lighthouse, just before the marina",
+      "photo_kind": "landmark",
+      "entrance_lat": 11.9134,
+      "entrance_lon": 79.82895,
+      "status": "announced",
+      "last_verified": "2026-12-29",
+      "expires_at": "2027-01-02T12:00:00+05:30",
+      "qr_url": "https://www.google.com/maps/dir/?api=1&destination=11.91340,79.82895&travelmode=driving",
+      "walking_url": "https://www.google.com/maps/dir/?api=1&destination=11.91323,79.82929&travelmode=walking",
+      "driving_url": "https://www.google.com/maps/dir/?api=1&destination=11.91340,79.82895&travelmode=driving",
+      "total_slots": 4900,
+      "available_slots": 4900,
+      "slots_source": "Official Parking Lots Identified table",
+      "capacity_heavy": 2500,
+      "capacity_cars": 400,
+      "capacity_2w": 2000,
+      "capacity_detail": "2,500 heavy vehicles*, 400 cars & 2,000 two-wheelers"
+    },
+    {
+      "id": 13,
+      "name": "Indira Gandhi Stadium, Uppalam",
+      "zone": "South / Uppalam",
+      "lat": 11.92156,
+      "lon": 79.82905,
+      "vehicle_types": "4W,2W",
+      "fee_type": "free",
+      "charges": "Designated New Year lot — confirm signage on site",
+      "timings": "31 Dec morning – 1 Jan",
+      "capacity_note": "50 cars & 1,000 two-wheelers · South Shuttle Line",
+      "availability_status": "open",
+      "data_source": "Puducherry Police Traffic Plan & Mapcarta Verified",
+      "last_updated": "2026-12-28T13:25:05+00:00",
+      "is_stale": false,
+      "lot_no": 3,
+      "how_to_find": "Sports complex on Dr. Ambedkar Salai",
+      "map_url": "assets/parking/map-p3.jpg",
+      "photo_url": "",
+      "photo_credit": "",
+      "photo_source": "",
+      "photo_caption": "",
+      "photo_kind": "",
+      "entrance_lat": 11.9221,
+      "entrance_lon": 79.8286,
+      "status": "announced",
+      "last_verified": "2026-12-29",
+      "expires_at": "2027-01-02T12:00:00+05:30",
+      "qr_url": "https://www.google.com/maps/dir/?api=1&destination=11.92210,79.82860&travelmode=driving",
+      "walking_url": "https://www.google.com/maps/dir/?api=1&destination=11.92156,79.82905&travelmode=walking",
+      "driving_url": "https://www.google.com/maps/dir/?api=1&destination=11.92210,79.82860&travelmode=driving",
+      "total_slots": 1050,
+      "available_slots": 1050,
+      "slots_source": "Official Parking Lots Identified table",
+      "capacity_heavy": 0,
+      "capacity_cars": 50,
+      "capacity_2w": 1000,
+      "capacity_detail": "50 cars & 1,000 two-wheelers"
+    },
+    {
+      "id": 14,
+      "name": "Petit Seminaire Primary School, Dr. Ambedkar Salai",
+      "zone": "South / Uppalam",
+      "lat": 11.9234,
+      "lon": 79.8296,
+      "vehicle_types": "2W",
+      "fee_type": "free",
+      "charges": "Designated 2W New Year lot",
+      "timings": "31 Dec morning – 1 Jan",
+      "capacity_note": "1,000 two-wheelers only · South Shuttle Line",
+      "availability_status": "open",
+      "data_source": "Puducherry Police Traffic Plan (Dec 2026)",
+      "last_updated": "2026-12-28T13:25:05+00:00",
+      "is_stale": false,
+      "lot_no": 4,
+      "how_to_find": "Next to the sports complex, Uppalam",
+      "map_url": "assets/parking/map-p4.jpg",
+      "photo_url": "",
+      "photo_credit": "",
+      "photo_source": "",
+      "photo_caption": "",
+      "photo_kind": "",
+      "entrance_lat": 11.9234,
+      "entrance_lon": 79.8294,
+      "status": "announced",
+      "last_verified": "2026-12-29",
+      "expires_at": "2027-01-02T12:00:00+05:30",
+      "qr_url": "https://www.google.com/maps/dir/?api=1&destination=11.9234,79.8294&travelmode=driving",
+      "walking_url": "https://www.google.com/maps/dir/?api=1&destination=11.9234,79.8296&travelmode=walking",
+      "driving_url": "https://www.google.com/maps/dir/?api=1&destination=11.9234,79.8294&travelmode=driving",
+      "total_slots": 1000,
+      "available_slots": 1000,
+      "slots_source": "Official Parking Lots Identified table",
+      "capacity_heavy": 0,
+      "capacity_cars": 0,
+      "capacity_2w": 1000,
+      "capacity_detail": "1,000 two-wheelers only"
+    },
+    {
+      "id": 15,
+      "name": "Fathima School, Karuvadikuppam Main Road",
+      "zone": "North / Muthialpet",
+      "lat": 11.95528,
+      "lon": 79.82611,
+      "vehicle_types": "4W,2W",
+      "fee_type": "free",
+      "charges": "Designated New Year lot — confirm signage on site",
+      "timings": "31 Dec morning – 1 Jan",
+      "capacity_note": "100 cars & 500 two-wheelers · North Shuttle Line",
+      "availability_status": "open",
+      "data_source": "Puducherry Police Traffic Plan & Wikimapia Verified",
+      "last_updated": "2026-12-28T13:25:05+00:00",
+      "is_stale": false,
+      "lot_no": 5,
+      "how_to_find": "Karuvadikuppam Main Road, Lawspet side. Fatima has two campuses — follow police signage to the Main Road ground.",
+      "map_url": "assets/parking/map-p5.jpg",
+      "photo_url": "",
+      "photo_credit": "",
+      "photo_source": "",
+      "photo_caption": "",
+      "photo_kind": "",
+      "entrance_lat": 11.9554,
+      "entrance_lon": 79.8259,
+      "status": "announced",
+      "last_verified": "2026-12-29",
+      "expires_at": "2027-01-02T12:00:00+05:30",
+      "qr_url": "https://www.google.com/maps/dir/?api=1&destination=11.95540,79.82590&travelmode=driving",
+      "walking_url": "https://www.google.com/maps/dir/?api=1&destination=11.95528,79.82611&travelmode=walking",
+      "driving_url": "https://www.google.com/maps/dir/?api=1&destination=11.95540,79.82590&travelmode=driving",
+      "total_slots": 600,
+      "available_slots": 600,
+      "slots_source": "Official Parking Lots Identified table",
+      "capacity_heavy": 0,
+      "capacity_cars": 100,
+      "capacity_2w": 500,
+      "capacity_detail": "100 cars & 500 two-wheelers"
+    },
+    {
+      "id": 16,
+      "name": "Vaasavi International School, Muthialpet",
+      "zone": "North / Muthialpet",
+      "lat": 11.9487,
+      "lon": 79.8319,
+      "vehicle_types": "4W,2W",
+      "fee_type": "free",
+      "charges": "Designated New Year lot — confirm signage on site",
+      "timings": "31 Dec morning – 1 Jan",
+      "capacity_note": "100 cars & 500 two-wheelers · North Shuttle Line",
+      "availability_status": "open",
+      "data_source": "Puducherry Police Traffic Plan & CBSE Directory",
+      "last_updated": "2026-12-28T13:25:05+00:00",
+      "is_stale": false,
+      "lot_no": 6,
+      "how_to_find": "No. 401, M.G. Road, opposite the Muthialpet Clock Tower",
+      "map_url": "assets/parking/map-p6.jpg",
+      "photo_url": "assets/parking/landmark-clock-tower.jpg",
+      "photo_credit": "Jothipazhani Nagarajan, CC BY-SA 3.0",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:MuthialpetClockTower.jpg",
+      "photo_caption": "Muthialpet clock tower, opposite the school",
+      "photo_kind": "landmark",
+      "entrance_lat": 11.9487,
+      "entrance_lon": 79.8317,
+      "status": "announced",
+      "last_verified": "2026-12-29",
+      "expires_at": "2027-01-02T12:00:00+05:30",
+      "qr_url": "https://www.google.com/maps/dir/?api=1&destination=11.9487,79.8317&travelmode=driving",
+      "walking_url": "https://www.google.com/maps/dir/?api=1&destination=11.9487,79.8319&travelmode=walking",
+      "driving_url": "https://www.google.com/maps/dir/?api=1&destination=11.9487,79.8317&travelmode=driving",
+      "total_slots": 600,
+      "available_slots": 600,
+      "slots_source": "Official Parking Lots Identified table",
+      "capacity_heavy": 0,
+      "capacity_cars": 100,
+      "capacity_2w": 500,
+      "capacity_detail": "100 cars & 500 two-wheelers"
+    },
+    {
+      "id": 17,
+      "name": "Bharathidasan Women's College",
+      "zone": "North / MG Road",
+      "lat": 11.9444,
+      "lon": 79.8305,
+      "vehicle_types": "4W,2W",
+      "fee_type": "free",
+      "charges": "Designated New Year lot — confirm signage on site",
+      "timings": "31 Dec morning – 1 Jan",
+      "capacity_note": "50 cars & 500 two-wheelers · North Shuttle Line",
+      "availability_status": "open",
+      "data_source": "Puducherry Police Traffic Plan (Dec 2026)",
+      "last_updated": "2026-12-28T13:25:05+00:00",
+      "is_stale": false,
+      "lot_no": 7,
+      "how_to_find": "M.G. Road, south of the Muthialpet clock tower",
+      "map_url": "assets/parking/map-p7.jpg",
+      "photo_url": "",
+      "photo_credit": "",
+      "photo_source": "",
+      "photo_caption": "",
+      "photo_kind": "",
+      "entrance_lat": 11.9444,
+      "entrance_lon": 79.8303,
+      "status": "announced",
+      "last_verified": "2026-12-29",
+      "expires_at": "2027-01-02T12:00:00+05:30",
+      "qr_url": "https://www.google.com/maps/dir/?api=1&destination=11.9444,79.8303&travelmode=driving",
+      "walking_url": "https://www.google.com/maps/dir/?api=1&destination=11.9444,79.8305&travelmode=walking",
+      "driving_url": "https://www.google.com/maps/dir/?api=1&destination=11.9444,79.8303&travelmode=driving",
+      "total_slots": 550,
+      "available_slots": 550,
+      "slots_source": "Official Parking Lots Identified table",
+      "capacity_heavy": 0,
+      "capacity_cars": 50,
+      "capacity_2w": 500,
+      "capacity_detail": "50 cars & 500 two-wheelers"
+    },
+    {
+      "id": 18,
+      "name": "Anna Thidal, Odiansalai Junction",
+      "zone": "West / Odiansalai",
+      "lat": 11.93099,
+      "lon": 79.82444,
+      "vehicle_types": "4W,2W",
+      "fee_type": "free",
+      "charges": "Designated New Year lot — confirm signage on site",
+      "timings": "31 Dec morning – 1 Jan",
+      "capacity_note": "100 cars & 500 two-wheelers · West Shuttle Line",
+      "availability_status": "open",
+      "data_source": "Mapcarta & Pondicherry Smart City Verified (11.93099, 79.82444)",
+      "last_updated": "2026-12-28T13:25:05+00:00",
+      "is_stale": false,
+      "lot_no": 8,
+      "how_to_find": "Anna Thidal Mini Stadium ground on Anna Salai (West Boulevard), near Anna Statue & Odiansalai Junction",
+      "map_url": "assets/parking/map-p8.jpg",
+      "photo_url": "",
+      "photo_credit": "",
+      "photo_source": "",
+      "photo_caption": "",
+      "photo_kind": "",
+      "entrance_lat": 11.93085,
+      "entrance_lon": 79.8243,
+      "status": "announced",
+      "last_verified": "2026-12-29",
+      "expires_at": "2027-01-02T12:00:00+05:30",
+      "qr_url": "https://www.google.com/maps/dir/?api=1&destination=11.93085,79.82430&travelmode=driving",
+      "walking_url": "https://www.google.com/maps/dir/?api=1&destination=11.93099,79.82444&travelmode=walking",
+      "driving_url": "https://www.google.com/maps/dir/?api=1&destination=11.93085,79.82430&travelmode=driving",
+      "total_slots": 600,
+      "available_slots": 600,
+      "slots_source": "Official Parking Lots Identified table",
+      "capacity_heavy": 0,
+      "capacity_cars": 100,
+      "capacity_2w": 500,
+      "capacity_detail": "100 cars & 500 two-wheelers"
+    },
+    {
+      "id": 19,
+      "name": "Old Bus Stand Complex, Odiansalai",
+      "zone": "West / Odiansalai",
+      "lat": 11.92975,
+      "lon": 79.824,
+      "vehicle_types": "2W",
+      "fee_type": "free",
+      "charges": "Designated 2W New Year lot",
+      "timings": "31 Dec morning – 1 Jan",
+      "capacity_note": "200 two-wheelers only · West Shuttle Line",
+      "availability_status": "open",
+      "data_source": "Mapcarta Verified (11.92975, 79.82400)",
+      "last_updated": "2026-12-28T13:25:05+00:00",
+      "is_stale": false,
+      "lot_no": 9,
+      "how_to_find": "Anna Salai / Maraimalai Adigal Salai, beside Botanical Garden & Uzhavar Santhai",
+      "map_url": "assets/parking/map-p9.jpg",
+      "photo_url": "assets/parking/landmark-botanical-garden.jpg",
+      "photo_credit": "Yercaud-elango, CC BY 4.0",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Botanical_Garden-1-maraimalai_adigal_salai-pondicherry-India.jpg",
+      "photo_caption": "Botanical Garden gate, near the old bus stand",
+      "photo_kind": "landmark",
+      "entrance_lat": 11.92965,
+      "entrance_lon": 79.82385,
+      "status": "announced",
+      "last_verified": "2026-12-29",
+      "expires_at": "2027-01-02T12:00:00+05:30",
+      "qr_url": "https://www.google.com/maps/dir/?api=1&destination=11.92965,79.82385&travelmode=driving",
+      "walking_url": "https://www.google.com/maps/dir/?api=1&destination=11.92975,79.82400&travelmode=walking",
+      "driving_url": "https://www.google.com/maps/dir/?api=1&destination=11.92965,79.82385&travelmode=driving",
+      "total_slots": 200,
+      "available_slots": 200,
+      "slots_source": "Official Parking Lots Identified table",
+      "capacity_heavy": 0,
+      "capacity_cars": 0,
+      "capacity_2w": 200,
+      "capacity_detail": "200 two-wheelers only"
+    },
+    {
+      "id": 20,
+      "name": "Old Jail Complex, J.N. Street",
+      "zone": "Central / Walk-in",
+      "lat": 11.93622,
+      "lon": 79.82806,
+      "vehicle_types": "4W,2W",
+      "fee_type": "free",
+      "charges": "Designated walk-in lot (check shuttle stop confirmation)",
+      "timings": "31 Dec morning – 1 Jan",
+      "capacity_note": "100 cars & 500 two-wheelers · Walk in (passes close to North Line)",
+      "availability_status": "open",
+      "data_source": "py.gov.in & Mapcarta Verified; North Line shuttle stop awaiting police confirmation",
+      "last_updated": "2026-12-28T13:25:05+00:00",
+      "is_stale": false,
+      "lot_no": 10,
+      "how_to_find": "Jawaharlal Nehru (J.N.) Street, beside Grand Bazaar Police Station & Goubert Market",
+      "map_url": "assets/parking/map-p10.jpg",
+      "photo_url": "",
+      "photo_credit": "",
+      "photo_source": "",
+      "photo_caption": "",
+      "photo_kind": "",
+      "entrance_lat": 11.9361,
+      "entrance_lon": 79.82815,
+      "status": "awaiting_confirmation",
+      "last_verified": "2026-12-29",
+      "expires_at": "2027-01-02T12:00:00+05:30",
+      "qr_url": "https://www.google.com/maps/dir/?api=1&destination=11.93610,79.82815&travelmode=driving",
+      "walking_url": "https://www.google.com/maps/dir/?api=1&destination=11.93622,79.82806&travelmode=walking",
+      "driving_url": "https://www.google.com/maps/dir/?api=1&destination=11.93610,79.82815&travelmode=driving",
+      "total_slots": 600,
+      "available_slots": 600,
+      "slots_source": "Official Parking Lots Identified table",
+      "capacity_heavy": 0,
+      "capacity_cars": 100,
+      "capacity_2w": 500,
+      "capacity_detail": "100 cars & 500 two-wheelers"
+    }
+  ],
+  "new_year_info": [
+    {
+      "id": 7,
+      "kind": "advisory",
+      "title": "1 January Morning Temple & Church Plan",
+      "zone": "Temples, Churches & Sri Aurobindo Ashram",
+      "details": "Traffic staff manage 4 churches (Dumas, Cathedral, Sacred Heart Basilica, St. John's) and morning temple/Ashram crowds.",
+      "timing": "1 Jan morning (exact shift pending)",
+      "lat": 11.9366,
+      "lon": 79.8341,
+      "verified_status": "pending_police_approval"
+    },
+    {
+      "id": 8,
+      "kind": "advisory",
+      "title": "Ami's Midnight Crowd Squeeze Rule",
+      "zone": "All Event Zones",
+      "details": "Leave as soon as you cannot move your arms freely. Keep forearms up in front of your chest and move sideways a little at a time. Never push back.",
+      "timing": "31 Dec late night",
+      "lat": 11.9325,
+      "lon": 79.8359,
+      "verified_status": "verified_guidance"
+    },
+    {
+      "id": 2,
+      "kind": "diversion",
+      "title": "Barricades on 4 Approach Roads & 18 Points",
+      "zone": "Ambour, Gingee, S.V. Patel & Subbaiah Salai",
+      "details": "All roads leading into White Town are barricaded. 9 pass-holder entry/exit points and 18 road-blocking points are mapped in the Traffic & Diversions section.",
+      "timing": "31 Dec Main Duty from 14:00 hrs",
+      "lat": 11.9334,
+      "lon": 79.8342,
+      "verified_status": "pending_police_approval"
+    },
+    {
+      "id": 3,
+      "kind": "diversion",
+      "title": "Traffic Bullet 1–10 Motorcycle Patrols",
+      "zone": "East (4), North (2), South (2), West (2)",
+      "details": "Ten motorcycle patrolling teams with walkie-talkies regulate traffic and clear instant congestion across Puducherry.",
+      "timing": "31 Dec – 1 Jan",
+      "lat": 11.9329,
+      "lon": 79.831,
+      "verified_status": "pending_police_approval"
+    },
+    {
+      "id": 1,
+      "kind": "event",
+      "title": "White Town 'Pedestrian Paradise' — Closed 2:00 PM (31 Dec) to 9:00 AM (1 Jan)",
+      "zone": "White Town / Beach Road",
+      "details": "Per the 28 Dec official press release, from 14:00 hrs (2:00 PM) on 31 December 2026 until 09:00 hrs (9:00 AM) on 1 January 2027, only vehicles with an official police pass (Red/Blue/Yellow/Green) may enter White Town. All others must park in the 10 designated lots and ride the free shuttle or walk in.",
+      "timing": "31 Dec 2026, 14:00 hrs – 1 Jan 2027, 09:00 hrs",
+      "lat": 11.9325,
+      "lon": 79.8358,
+      "verified_status": "confirmed_operational"
+    },
+    {
+      "id": 4,
+      "kind": "helppoint",
+      "title": "Parking & Traffic Helpline — 94892 05029 / 1073",
+      "zone": "CCR & Traffic PS (East)",
+      "details": "Dedicated tourist helpline for the 10 parking lots, shuttle bus routes, diversions, and May I Help You centres.",
+      "timing": "31 Dec arrangements",
+      "lat": 11.9336,
+      "lon": 79.8354,
+      "verified_status": "confirmed_operational"
+    },
+    {
+      "id": 5,
+      "kind": "helppoint",
+      "title": "IGGGH&PGI — 3 Green Corridors",
+      "zone": "Victor Simonel Street",
+      "details": "Three ambulance routes connect Police HQ, Chief Secretariat, and Park Guest House to IGGGH&PGI Hospital. Note: barricade points 14 & 15 must remain quickly openable.",
+      "timing": "24×7 Emergency",
+      "lat": 11.9318,
+      "lon": 79.8325,
+      "verified_status": "pending_police_approval"
+    },
+    {
+      "id": 6,
+      "kind": "waiting_area",
+      "title": "Safe Family Waiting Zone — Bharathi Park",
+      "zone": "White Town Central",
+      "details": "Pick a calm meeting point away from the main stage or statue. Networks jam near midnight, so agree a specific time AND gate.",
+      "timing": "Pre-agreed meeting landmark",
+      "lat": 11.9333,
+      "lon": 79.8336,
+      "verified_status": "verified_guidance"
+    }
+  ],
+  "announcements": [
+    {
+      "id": 2,
+      "severity": "advisory",
+      "title": {
+        "en": "Sea Safety: Stay Out of the Water on New Year Night",
+        "ta": "கடல் பாதுகாப்பு: புத்தாண்டு இரவில் கடலில் இறங்காதீர்கள்",
+        "te": "సముద్ర భద్రత: రాత్రి సమయంలో సముద్రంలోకి దిగకండి",
+        "ml": "കടൽ സുരക്ഷ: പുതുവത്സര രാത്രിയിൽ കടലിൽ ഇറങ്ങരുത്",
+        "hi": "समुद्र सुरक्षा: नववर्ष की रात समुद्र में न उतरें",
+        "kn": "ಸಮುದ್ರ ಸುರಕ್ಷತೆ: ರಾತ್ರಿ ಸಮುದ್ರಕ್ಕೆ ಇಳಿಯಬೇಡಿ",
+        "fr": "Sécurité mer : ne vous baignez pas la nuit du Nouvel An",
+        "de": "Meeresicherheit: In der Silvesternacht nicht ins Wasser gehen",
+        "it": "Sicurezza in mare: non entrare in acqua la notte di Capodanno",
+        "ru": "Безопасность на море: не заходите в воду в новогоднюю ночь"
+      },
+      "body": {
+        "en": "Strong rip currents run close to Pondy's shore. Promenade Beach is rocky and NOT for swimming. In trouble, call 112 or Coastal Police 1093.",
+        "ta": "கடல் அலைகள் ஆபத்தானவை. உதவிக்கு 112 அல்லது கடலோர போலீஸ் 1093-ஐ அழைக்கவும்.",
+        "te": "సముద్రంలో బలమైన ప్రవాహాలు ఉంటాయి. సహాయం కోసం 112 లేదా కోస్టల్ పోలీస్ 1093కు కాల్ చేయండి.",
+        "ml": "ശക്തമായ അടിയൊഴുക്കുകൾ ഉണ്ടാകാം. 112 അല്ലെങ്കിൽ 1093-ൽ വിളിക്കുക.",
+        "hi": "समुद्र में तेज़ धाराएँ हैं। आपातकाल में 112 या तटीय पुलिस 1093 पर कॉल करें।",
+        "kn": "ಸಮುದ್ರದಲ್ಲಿ ಬಲವಾದ ಪ್ರವಾಹಗಳಿವೆ. 112 ಅಥವಾ 1093 ಗೆ ಕರೆ ಮಾಡಿ.",
+        "fr": "Courants dangereux. En urgence, appelez le 112 ou la police côtière au 1093.",
+        "de": "Starke Strömungen vor der Küste von Pondicherry. Promenade Beach ist steinig und NICHT zum Schwimmen geeignet. Im Notfall 112 oder Küstenpolizei 1093 anrufen.",
+        "it": "Forti correnti vicino alla costa di Pondicherry. Promenade Beach è rocciosa e NON è adatta al nuoto. In emergenza chiamare il 112 o la polizia costiera al 1093.",
+        "ru": "Сильные обратные течения у берега Пондичерри. Пляж Променад каменистый и НЕ предназначен для купания. В экстренной ситуации звоните 112 или в береговую полицию 1093."
+      },
+      "created_at": "2026-12-28T13:25:05+00:00",
+      "status": "announced",
+      "verification_source": "Puducherry Police Advisory (Dec 2026)",
+      "last_verified": "2026-12-29",
+      "expires_at": "2027-01-02T12:00:00+05:30"
+    },
+    {
+      "id": 1,
+      "severity": "alert",
+      "title": {
+        "en": "31 Dec 2:00 PM – 1 Jan 9:00 AM: White Town Closed to Vehicles",
+        "ta": "டிச. 31 மதியம் 2:00 – ஜன. 1 காலை 9:00: ஒயிட் டவுனில் வாகனங்களுக்கு அனுமதி இல்லை",
+        "te": "డిసెం. 31 మధ్యాహ్నం 2:00 – జన. 1 ఉదయం 9:00: వైట్ టౌన్‌లో వాహనాలకు అనుమతి లేదు",
+        "ml": "ഡിസം. 31 ഉച്ചയ്ക്ക് 2:00 – ജനു. 1 രാവിലെ 9:00: വൈറ്റ് ടൗണിൽ വാഹനങ്ങൾക്ക് പ്രവേശനമില്ല",
+        "hi": "31 दिस. दोपहर 2:00 – 1 जन. सुबह 9:00: व्हाइट टाउन में गाड़ियों का प्रवेश बंद",
+        "kn": "ಡಿ. 31 ಮಧ್ಯಾಹ್ನ 2:00 – ಜ. 1 ಬೆಳಿಗ್ಗೆ 9:00: ವೈಟ್ ಟೌನ್‌ಗೆ ವಾಹನ ಪ್ರವೇಶ ಬಂದ್",
+        "fr": "31 déc. 14h00 – 1er janv. 9h00 : White Town fermé aux véhicules",
+        "de": "31. Dez. 14:00 – 1. Jan. 9:00: White Town für Fahrzeuge gesperrt",
+        "it": "31 dic. 14:00 – 1 gen. 9:00: White Town chiusa ai veicoli",
+        "ru": "31 дек. 14:00 – 1 янв. 9:00: Уайт-Таун закрыт для транспорта"
+      },
+      "body": {
+        "en": "Only vehicles with official Red/Blue/Yellow/Green passes may enter. Use the 10 marked parking lots + 3 free shuttle lines (25 electric & 5 mini-buses). Helpline: 94892 05029.",
+        "ta": "அதிகாரப்பூர்வ பாஸ் கொண்ட வாகனங்கள் மட்டுமே அனுமதிக்கப்படும். 10 பார்க்கிங் இடங்கள் & 3 இலவச ஷட்டில் பேருந்துகளைப் பயன்படுத்தவும். உதவி: 94892 05029.",
+        "te": "పాస్ ఉన్న వాహనాలకు మాత్రమే అనుమతి. 10 పార్కింగ్ స్థలాలు & 3 ఉచిత షటిల్ మార్గాలను ఉపయోగించండి. సహాయం: 94892 05029.",
+        "ml": "പാസുള്ള വാഹനങ്ങൾക്ക് മാത്രം പ്രവേശനം. 10 പാർക്കിംഗ് സ്ഥലങ്ങളും 3 സൗജന്യ ഷട്ടിൽ റൂട്ടുകളും ഉപയോഗിക്കുക. ഹെൽപ്പ്‌ലൈൻ: 94892 05029.",
+        "hi": "केवल पास वाले वाहन ही प्रवेश कर सकते हैं। 10 पार्किंग स्थलों और 3 निःशुल्क शटल रूट का उपयोग करें। हेल्पलाइन: 94892 05029.",
+        "kn": "ಪಾಸ್ ಇರುವ ವಾಹನಗಳಿಗೆ ಮಾತ್ರ ಪ್ರವೇಶ. 10 ಪಾರ್ಕಿಂಗ್ ಸ್ಥಳಗಳು ಮತ್ತು 3 ಉಚಿತ ಶಟಲ್ ಮಾರ್ಗಗಳನ್ನು ಬಳಸಿ. ಸಹಾಯವಾಣಿ: 94892 05029.",
+        "fr": "Seuls les véhicules avec laissez-passer entrent. Utilisez les 10 parkings et les 3 lignes de navette gratuites. Assistance : 94892 05029.",
+        "de": "Zutritt nur mit offiziellem Pass. Nutzen Sie die 10 ausgewiesenen Parkplätze und 3 kostenlose Shuttle-Linien (25 Elektro- & 5 Minibusse). Hotline: 94892 05029.",
+        "it": "Accesso solo con pass ufficiale. Utilizzate i 10 parcheggi segnalati e le 3 navette gratuite (25 bus elettrici e 5 minibus). Assistenza: 94892 05029.",
+        "ru": "Въезд только по официальному пропуску. Пользуйтесь 10 отмеченными парковками и 3 бесплатными маршрутами шаттлов (25 электробусов и 5 микроавтобусов). Справка: 94892 05029."
+      },
+      "created_at": "2026-12-28T13:25:05+00:00",
+      "status": "confirmed_operational",
+      "verification_source": "Puducherry Police Official Press Release (28 Dec 2026)",
+      "last_verified": "2026-12-29",
+      "expires_at": "2027-01-02T12:00:00+05:30"
+    }
+  ],
+  "shuttle_routes": [
+    {
+      "id": "south",
+      "name": "South Line — Pondy Marina & Uppalam",
+      "color": "#0B6B82",
+      "corridor": "via Sonampalayam Junction → Ambour Salai",
+      "buses_note": "Free PRTC shuttle fleet (25 electric buses + 5 mini-buses across 3 lines)",
+      "status": "pending_police_approval",
+      "stops": [
+        {
+          "name": "Pondy Marina",
+          "lat": 11.913,
+          "lon": 79.8294
+        },
+        {
+          "name": "New Port, Uppalam",
+          "lat": 11.9176,
+          "lon": 79.825
+        },
+        {
+          "name": "Indira Gandhi Sports Complex",
+          "lat": 11.9221,
+          "lon": 79.8284
+        },
+        {
+          "name": "Petit Seminaire School (Primary)",
+          "lat": 11.9234,
+          "lon": 79.8296
+        },
+        {
+          "name": "Sonampalayam Junction",
+          "lat": 11.925,
+          "lon": 79.8309
+        },
+        {
+          "name": "Ambour Salai (White Town drop)",
+          "lat": 11.9328,
+          "lon": 79.8321
+        },
+        {
+          "name": "G.H. Junction (IGGGH)",
+          "lat": 11.932,
+          "lon": 79.8322
+        },
+        {
+          "name": "Gingee Salai (return loop)",
+          "lat": 11.9295,
+          "lon": 79.8314
+        }
+      ],
+      "full_path": "Pondy Marina → New Port → Indira Gandhi Sports Complex → Petit Seminaire School (Primary Section) → Sonampalayam Junction → Ambour Salai → G.H. Junction → right into Gingee Salai → Sonampalayam Junction → right, back to parking lots.",
+      "verification_source": "Puducherry Police & PRTC Draft Advisory (Dec 2026)",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": "north",
+      "name": "North Line — Muthialpet Side",
+      "color": "#C2185B",
+      "corridor": "via M.G. Road & S.V. Patel Salai",
+      "buses_note": "Check with volunteer whether bus stops at Old Jail (J.N. St)",
+      "status": "pending_police_approval",
+      "stops": [
+        {
+          "name": "Fathima School, Karuvadikuppam",
+          "lat": 11.9557,
+          "lon": 79.8258
+        },
+        {
+          "name": "Vasavi International School, Muthialpet",
+          "lat": 11.9487,
+          "lon": 79.8319
+        },
+        {
+          "name": "Bharathidasan Women's College",
+          "lat": 11.9444,
+          "lon": 79.8305
+        },
+        {
+          "name": "M.G. Road → S.V. Patel Salai",
+          "lat": 11.942,
+          "lon": 79.8304
+        },
+        {
+          "name": "Gingee Salai",
+          "lat": 11.939,
+          "lon": 79.8333
+        },
+        {
+          "name": "J.N. Street (near Old Jail)",
+          "lat": 11.93622,
+          "lon": 79.82806
+        },
+        {
+          "name": "Ambour Salai (White Town drop)",
+          "lat": 11.9328,
+          "lon": 79.8321
+        },
+        {
+          "name": "Ajantha Junction → M.G. Road (return)",
+          "lat": 11.942,
+          "lon": 79.8304
+        }
+      ],
+      "full_path": "Fathima School → Vasavi International School → Bharathidasan Women's College → M.G. Road → left into S.V. Patel Salai → right into Gingee Salai → right into J.N. Street → right into Ambour Salai → left into S.V. Patel Salai → Ajantha Junction → right into M.G. Road → return.",
+      "verification_source": "Puducherry Police & PRTC Draft Advisory (Dec 2026)",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": "west",
+      "name": "West Line — New Bus Stand & Odiansalai",
+      "color": "#D97706",
+      "corridor": "via M.M. Salai & Bussy Street",
+      "buses_note": "Links intercity bus stand arrivals directly to Ambour Salai",
+      "status": "pending_police_approval",
+      "stops": [
+        {
+          "name": "Puducherry New Bus Stand",
+          "lat": 11.9324,
+          "lon": 79.8162
+        },
+        {
+          "name": "C.V. Road Jn (M.M. Salai)",
+          "lat": 11.9311,
+          "lon": 79.8205
+        },
+        {
+          "name": "Odiansalai Junction",
+          "lat": 11.9305,
+          "lon": 79.824
+        },
+        {
+          "name": "Anna Thidal",
+          "lat": 11.93099,
+          "lon": 79.82444
+        },
+        {
+          "name": "Old Bus Stand Complex",
+          "lat": 11.92975,
+          "lon": 79.824
+        },
+        {
+          "name": "S.S. Pillai St → Bussy Street",
+          "lat": 11.9294,
+          "lon": 79.828
+        },
+        {
+          "name": "Ambour Salai (White Town drop)",
+          "lat": 11.9328,
+          "lon": 79.8321
+        },
+        {
+          "name": "Saint Ange St → Mission St → Anna Sq (return)",
+          "lat": 11.9315,
+          "lon": 79.83
+        }
+      ],
+      "full_path": "New Bus Stand → M.M. Salai → C.V. Road Jn → Odiansalai Jn → Anna Tidal → Old Bus Stand Complex → S.S. Pillai St → Bussy St → Ambour Salai → Saint Ange St → Mission St → Bussy St → Anna Square → M.M. Salai → Nellithope Jn → U-turn → New Bus Stand.",
+      "verification_source": "Puducherry Police & PRTC Draft Advisory (Dec 2026)",
+      "last_verified": "2026-12-29"
+    }
+  ],
+  "two_wheeler_streets": [
+    "Perumal Koil Street",
+    "Muthumariamman Koil Street",
+    "Easwaran Koil Street",
+    "Kamatchiamman Koil Street",
+    "Sri Aurobindo Street",
+    "Calve Subbraya Chetty Street",
+    "Calathisaran Koil Street",
+    "Ambalathadaiyar Madam Street",
+    "Nehru Street",
+    "Rangapillai Street",
+    "Needarajapayar Street",
+    "Rue Laporte Street",
+    "Rue Montorsier Street",
+    "Kandappa Mudaliar Street",
+    "Milad Street"
+  ],
+  "green_corridors": [
+    {
+      "from": "Near Police Headquarters",
+      "route": "Left into Dumas Street → right into Casren Street → right into Victor Simonel Street → IGGGH&PGI Hospital"
+    },
+    {
+      "from": "Chief Secretariat",
+      "route": "Law De Lauriston Street → left into Francois Martin Street → Rangapillai Street Jn → Victor Simonel Street → Legislative Assembly → IGGGH&PGI Hospital"
+    },
+    {
+      "from": "Near Park Guest House",
+      "route": "Dumas Street → left into Bussy Street → right into Victor Simonel Street → IGGGH&PGI Hospital"
+    }
+  ],
+  "vehicle_passes": [
+    {
+      "color": "Red",
+      "hex": "#C82333",
+      "who": "Residents of White Town"
+    },
+    {
+      "color": "Blue",
+      "hex": "#0B6B82",
+      "who": "Hotels & Restaurants situated in White Town"
+    },
+    {
+      "color": "Yellow",
+      "hex": "#E0A800",
+      "who": "Individuals attending New Year Mass at White Town churches"
+    },
+    {
+      "color": "Green",
+      "hex": "#1E8E4E",
+      "who": "Essential services (milk, water, food items, etc.)"
+    }
+  ],
+  "pass_entry_points": [
+    "S.V. Patel Salai & Francois Martin Street",
+    "Gingee Salai & Dupey Street Jn.",
+    "Gingee Salai & J.N. Street Jn.",
+    "Gingee Salai & Saint Ange Street Jn.",
+    "Gingee Salai & Surcouf Street Jn.",
+    "Gingee Salai & Le Eveche Street Jn.",
+    "Gingee Salai & Bussy Street Jn.",
+    "Subbaiah Salai & Suffren Street Jn.",
+    "Subbaiah Salai & Dumas Street Jn."
+  ],
+  "road_blockings": [
+    "Subbaiah Salai & Labourdonnais Street Jn.",
+    "Subbaiah Salai & Romain Rolland Street Jn.",
+    "Goubert Avenue Road (Park Guest House)",
+    "New Raj Nivas Jn.",
+    "S.V. Patel Salai & Manakula Vinayagar Koil Street Jn.",
+    "Gingee Salai & Perumal Koil Street Jn.",
+    "Gingee Salai & Bellecombe Street Jn.",
+    "Gingee Salai & Lally Tollendal Street Jn.",
+    "Gingee Salai & Bassyins De Richemont Street Jn.",
+    "Gingee Salai & St. Gilles Street Jn.",
+    "Gingee Salai & La Marine Street Jn.",
+    "Gingee Salai & Law De Lauriston Street Jn.",
+    "Gingee Salai & Rangapillai Street Jn.",
+    "Victor Simonel St & Mahe de Labourdonnais St Jn. (⚠ Green Corridor overlap)",
+    "Victor Simonel St & Surcouf Street Jn. (⚠ Green Corridor overlap)",
+    "Gingee Salai & Bazaar Saint Laurent Street Jn.",
+    "Gingee Salai & Friends House Jn.",
+    "Sonampalayam Jn."
+  ],
+  "traffic_diversions": [
+    [
+      "Ezhaimariyamman Koil & Vasantham Nagar",
+      "Heavy vehicles diverted towards ECR. Any reaching Ajantha Jn go to Anna Salai & 45 Feet Road Jn."
+    ],
+    [
+      "Vasantham Nagar, Muthialpet",
+      "Heavy vehicles heading for Muthialpet Clock Tower diverted towards ECR."
+    ],
+    [
+      "Anna Salai & 45 Feet Road",
+      "Heavy vehicles go along 45 Feet Road towards Balaji Petrol Bunk / Avvai Thidal."
+    ],
+    [
+      "Balaji Signal",
+      "No heavy or medium vehicles allowed towards Pattanikadai Jn."
+    ],
+    [
+      "Thiruvalluvar Salai (Periyar Statue)",
+      "No heavy or medium vehicles towards Balaji–Pattanikadai stretch."
+    ],
+    [
+      "Rajiv Gandhi Square",
+      "No heavy vehicles allowed east of Kamarajar Salai."
+    ],
+    [
+      "S.V. Patel Salai & Mission Street",
+      "All vehicles go to Mission St to park at New Port (White Town & Kuruchikuppam residents exempt)."
+    ],
+    [
+      "S.V. Patel Salai & N.S.C. Bose Street",
+      "No vehicles towards Beach Road. Diverted to Gingee Salai (N.S.C. Bose Rd) → scan QR → park at New Port or IG Stadium."
+    ],
+    [
+      "Bussy Street & N.S.C. Bose Salai",
+      "Vehicles from both roads go along N.S.C. Bose Salai towards Sonampalayam Jn."
+    ],
+    [
+      "Subbaiah Salai & N.S.C. Bose Salai",
+      "For Beach Road: 2W/4W go to New Port or IG Stadium. 2W can also use Petit Seminaire School, Uppalam."
+    ],
+    [
+      "Cuddalore Road & Dr. Ambedkar Salai",
+      "No heavy or medium vehicles eastwards on Dr. Ambedkar Salai."
+    ],
+    [
+      "Odiansalai Junction",
+      "No heavy or medium vehicles allowed towards Bussy Street."
+    ],
+    [
+      "Venkata Subbha Reddiar Square",
+      "Movable barricades on eastern side of road leading to Odiansalai Jn."
+    ]
+  ],
+  "church_arrangements": [
+    "Dumas Church (Rue Dumas, Puducherry)",
+    "Immaculate Conception Cathedral (Mission Street)",
+    "Sacred Heart Basilica (M.G. Road & Subbaiah Salai Jn.)",
+    "St. John's Church (Victor Simonel Street, near G.H.)"
+  ],
+  "pending_confirmations": [
+    "Ambulance route: blocked points 14 & 15 sit on Victor Simonel Street (used by all 3 Green Corridors) — confirm who opens barricades.",
+    "Volunteers after 22:00 hrs: second shift ends before midnight crowd — confirm 3rd shift or police coverage.",
+    "Skeletal duty second period time (listed 12:00 on 31 Dec to 05:00 on 1 Jan — confirm if 00:00 on 1 Jan).",
+    "Shuttle buses: confirm PRTC approval of 30 mini-buses, frequency, and last bus timing.",
+    "Old Jail parking lot: confirm whether North Line shuttle stops on J.N. Street.",
+    "1 January morning temple/church/Ashram duty start & end timings after 05:00 hrs.",
+    "Residents' parked vehicles inside White Town (Red Pass vs. removal notice).",
+    "Standardise signage names (IG Stadium vs Sports Complex; Petit Seminaire; Gingee Salai vs N.S.C. Bose Salai).",
+    "Zone & sector annexure for matching volunteers to exact deployments."
+  ],
+  "flag_risks": [
+    {
+      "flag": "red",
+      "risk": "The sea",
+      "when": "Day and night — rough water & dark at midnight",
+      "action": "Watch from the promenade. Stay off the sand and rocks."
+    },
+    {
+      "flag": "red",
+      "risk": "The road",
+      "when": "31 Dec evening to 1 Jan morning & ECR",
+      "action": "Helmet or seat belt on. If you drink, do not ride or drive."
+    },
+    {
+      "flag": "red",
+      "risk": "The midnight crowd",
+      "when": "Beach Road & White Town, late evening 31 Dec",
+      "action": "Arrive early, stay near the edge, leave before the rush."
+    },
+    {
+      "flag": "yellow",
+      "risk": "Drinks and parties",
+      "when": "31 Dec late evening",
+      "action": "Watch your own glass. Arrive together and leave together."
+    },
+    {
+      "flag": "yellow",
+      "risk": "Booking & ticket fraud",
+      "when": "When rooms & party passes run short",
+      "action": "Call the hotel/venue directly, then pay. Never share OTP/PIN."
+    },
+    {
+      "flag": "yellow",
+      "risk": "Rain",
+      "when": "Showers possible in late December",
+      "action": "Check mausam.imd.gov.in & SACHET app. Carry an umbrella."
+    },
+    {
+      "flag": "green",
+      "risk": "Theft & lost things",
+      "when": "In crowds, buses & parked vehicles",
+      "action": "Bag in front. Nothing left on a scooter or on the sand."
+    },
+    {
+      "flag": "green",
+      "risk": "Food, water & animals",
+      "when": "Any time",
+      "action": "Drink sealed/filtered water. Do not touch street animals."
+    }
+  ],
+  "dos_list": [
+    "Check in with a valid photo ID",
+    "Carry your hotel's card and phone number",
+    "Wear a helmet (rider AND pillion!) or seat belt on every trip",
+    "Agree the auto fare before you get in",
+    "Park outside White Town (closes 2:00 PM on 31 Dec to 9:00 AM on 1 Jan) and walk/shuttle in",
+    "Keep children within arm's reach near water — use a Child Safety QR wristband",
+    "Fix your ride home before you go out",
+    "Dress modestly at temples, churches and Sri Aurobindo Ashram",
+    "Follow police, lifeguards and barricades",
+    "Tell someone you trust where you are going"
+  ],
+  "donts_list": [
+    "Go into the sea or onto the sand at night",
+    "Climb the Promenade rocks for a photo",
+    "Drink and drive, or ride three on a bike",
+    "Drink alcohol on beaches or streets",
+    "Buy, carry or use illegal drugs",
+    "Pay an advance to a stranger online (personal QR / UPI)",
+    "Burst crackers in the crowd",
+    "Fly a drone without permission",
+    "Leave bags on the sand or on a scooter",
+    "Forward rumours — ask an officer instead"
+  ],
+  "step_by_step": [
+    {
+      "phase": "Before you travel",
+      "color": "#7BC8D6",
+      "items": [
+        "Call the hotel on its published number & confirm room.",
+        "Check your party/event has police permission.",
+        "Leave your travel plan with someone at home."
+      ]
+    },
+    {
+      "phase": "31 Dec, daytime",
+      "color": "#F4B829",
+      "items": [
+        "White Town closes to vehicles at 2:00 PM (until 9:00 AM on 1 Jan) — check in before that.",
+        "Park in a marked lot and take the shuttle.",
+        "Charge phones, fix a meeting point and your ride back."
+      ]
+    },
+    {
+      "phase": "31 Dec, night",
+      "color": "#C2185B",
+      "items": [
+        "Walk in and come early.",
+        "Stay near the edge of the crowd & spot two side-street exits.",
+        "Keep off the sand and out of the sea. Start back before the rush."
+      ]
+    },
+    {
+      "phase": "1 January",
+      "color": "#0B6B82",
+      "items": [
+        "Sleep before a long drive.",
+        "Still feel last night's drink? Do not drive.",
+        "No New Year morning dip in the sea."
+      ]
+    }
+  ],
+  "packing_checklist": {
+    "Papers": [
+      "Photo ID (original & copy)",
+      "Hotel booking & address",
+      "Driving licence & vehicle papers",
+      "Passport & visa (foreign visitors)"
+    ],
+    "Health": [
+      "Your medicines & prescription",
+      "Oral rehydration salts & plasters",
+      "Mosquito repellent",
+      "Note of allergies & blood group"
+    ],
+    "Phone & Money": [
+      "Power bank & cable",
+      "Small cash notes",
+      "One bank card (leave spares at home)",
+      "Key numbers written on paper"
+    ],
+    "Out & About": [
+      "Refillable water bottle",
+      "Cap, sunscreen & umbrella",
+      "Shoes that grip on wet stone",
+      "Scarf / shawl for temples"
+    ]
+  },
+  "what_if_guide": [
+    {
+      "case": "You are in danger",
+      "action": "Move towards light and people.",
+      "num": "112"
+    },
+    {
+      "case": "Someone is hurt or ill",
+      "action": "Keep them still and stay with them.",
+      "num": "108"
+    },
+    {
+      "case": "Someone is in the sea",
+      "action": "Don't jump in. Throw something that floats.",
+      "num": "1093"
+    },
+    {
+      "case": "Road accident",
+      "action": "Switch on hazard lights & move off the road if you can. Good Samaritans are protected by law.",
+      "num": "112"
+    },
+    {
+      "case": "A child is missing",
+      "action": "Stay where you are and tell the nearest officer. Don't wait.",
+      "num": "1098"
+    },
+    {
+      "case": "Money taken online",
+      "action": "Call at once, save screenshots, then tell your bank.",
+      "num": "1930"
+    },
+    {
+      "case": "Harassment",
+      "action": "Shout, get to a shop or officer, note what they look like.",
+      "num": "112"
+    },
+    {
+      "case": "Bag or passport lost",
+      "action": "Go to the nearest police station and ask for a written report.",
+      "num": "112"
+    },
+    {
+      "case": "Bitten by dog, cat or monkey",
+      "action": "Wash with soap & running water 15 min. Go to hospital same day for rabies vaccine.",
+      "num": "108"
+    },
+    {
+      "case": "Trouble on a train",
+      "action": "Tell coach staff or railway police.",
+      "num": "139"
+    }
+  ],
+  "traveller_profiles": [
+    {
+      "id": "general",
+      "icon": "🌟",
+      "label": "Everyone / General",
+      "color": "#0B6B82",
+      "tip": "Welcome to Pondy! Park outside White Town (closes 2:00 PM on 31 Dec to 9:00 AM on 1 Jan), ride the shuttle, stay out of the sea at night, and keep 112 saved on your phone.",
+      "quick_href": "#/maps",
+      "quick_label": "10 Parking Lots & Map"
+    },
+    {
+      "id": "family",
+      "icon": "👨‍👩‍👧",
+      "label": "With Family / Children",
+      "color": "#F4B829",
+      "tip": "Put a name tag with your phone number on children, hold hands in crowds, keep kids within arm's reach near water, and pick a meeting point away from the stage. Lost child? Tell the nearest officer or call 1098.",
+      "quick_href": "#/safety?tab=report&cat=missing_person",
+      "quick_label": "Missing Person / 1098"
+    },
+    {
+      "id": "women",
+      "icon": "👩",
+      "label": "Women Travelling",
+      "color": "#C2185B",
+      "tip": "Harassment is a crime and never your fault. Call 112 in danger or 181 for 24×7 support. Share your live location with a trusted contact and ask police/hotel for Veera Mangai, New Year 2027 edition.",
+      "quick_href": "#/safety",
+      "quick_label": "Call 181 / Emergency"
+    },
+    {
+      "id": "twowheeler",
+      "icon": "🛵",
+      "label": "Two-Wheeler Tourer",
+      "color": "#0B6B82",
+      "tip": "Two heads, two helmets (rider & pillion — ₹1,000 fine). Drunk driving: up to 6 months jail / ₹10,000 fine. Use licensed rentals (black plate, yellow letters). Park on southern side of the 15 marked streets or at Petit Seminaire / Old Bus Stand.",
+      "quick_href": "#/maps",
+      "quick_label": "15 Streets & 2W Parking"
+    },
+    {
+      "id": "car",
+      "icon": "🚗",
+      "label": "Car / Group / Bus",
+      "color": "#0D2C4D",
+      "tip": "White Town closes to vehicles at 2:00 PM on 31 Dec to 9:00 AM on 1 Jan. Heavy vehicles must stay out of town centre — park at New Port or Pondy Marina (buses/cars) or Indira Gandhi Stadium / Muthialpet lots and ride the shuttle!",
+      "quick_href": "#/shuttles",
+      "quick_label": "Parking & Shuttle Routes"
+    },
+    {
+      "id": "solo",
+      "icon": "🎒",
+      "label": "On Your Own (Solo)",
+      "color": "#1E8E4E",
+      "tip": "Share your live location with one trusted person. Arrive in daylight if you can. Match auto/cab plate numbers before riding. Trust a bad feeling and leave.",
+      "quick_href": "#/dos-donts",
+      "quick_label": "Read Do's & Don'ts"
+    },
+    {
+      "id": "senior",
+      "icon": "🧓",
+      "label": "Older Visitors",
+      "color": "#4B6B8A",
+      "tip": "Carry medicines for two extra days. Enjoy the evening early and skip the midnight crowd crush. Use Bharathi Park as a calm shaded rest area and ask for ground-floor rooms/lifts.",
+      "quick_href": "#/facilities",
+      "quick_label": "Hospitals & Restrooms"
+    },
+    {
+      "id": "accessible",
+      "icon": "♿",
+      "label": "Accessibility Needs",
+      "color": "#6E56CF",
+      "tip": "Heritage lanes and pavements can be uneven — confirm ramps, bathrooms and parking before paying. Promenade pavement is step-free with accessible benches.",
+      "quick_href": "#/facilities",
+      "quick_label": "Accessible Facilities"
+    },
+    {
+      "id": "international",
+      "icon": "🌍",
+      "label": "Visiting from Abroad",
+      "color": "#00897B",
+      "tip": "Your hotel must report your stay online within 24 hrs (Immigration & Foreigners Rules, 2025). Keep a paper copy of passport & visa apart from originals. Lost passport? Police report first, then embassy. Call 1363 (12 languages, 24×7).",
+      "quick_href": "#/safety",
+      "quick_label": "1363 & Embassies Help"
+    }
+  ],
+  "data_notice": "Updated per Puducherry Police 28 Dec 2026 Official Press Release (White Town closed 31 Dec 2:00 PM – 1 Jan 9:00 AM; Traffic Helpline 94892 05029). Unconfirmed items remain flagged.",
+  "static_copy": true,
+  "meta": {
+    "last_updated": "2026-12-29T13:45:00+05:30",
+    "version": "2.0.0",
+    "mode": "continuous",
+    "maintainer": "Puduvai Raksha Operations Team"
+  }
+}

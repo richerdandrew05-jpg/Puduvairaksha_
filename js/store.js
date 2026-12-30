@@ -1,0 +1,429 @@
+/* Puduvai Raksha — Live Data Store, Offline Sync & Immediate Publishing
+ * Supports:
+ * 1. Bundled baseline (./data/bootstrap.json)
+ * 2. Optional live JSON feed (./data/live.json or admin-configured HTTPS endpoint)
+ * 3. Instant browser-published live state (localStorage + BroadcastChannel)
+ * 4. Optional 1-click remote publish to GitHub Contents API (data/live.json)
+ */
+
+const LIVE_KEY = 'pr_live_state_v1';
+const CACHE_META_KEY = 'pr_cache_meta_v1';
+const SYNC_CFG_KEY = 'pr_sync_config_v1';
+const CHANNEL_NAME = 'puduvai-raksha-live';
+
+let bc = null;
+try { bc = new BroadcastChannel(CHANNEL_NAME); } catch { bc = null; }
+
+export function getSyncConfig() {
+  try { return JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || '{}'); } catch { return {}; }
+}
+
+export function saveSyncConfig(cfg) {
+  localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg || {}));
+}
+
+export function getLocalLiveState() {
+  try { return JSON.parse(localStorage.getItem(LIVE_KEY) || 'null'); } catch { return null; }
+}
+
+export function getCacheMeta() {
+  try {
+    return JSON.parse(localStorage.getItem(CACHE_META_KEY) || 'null') || {
+      last_synced_at: null,
+      last_published_at: null,
+      source: 'bundled_baseline',
+    };
+  } catch {
+    return { last_synced_at: null, last_published_at: null, source: 'bundled_baseline' };
+  }
+}
+
+function saveCacheMeta(meta) {
+  try { localStorage.setItem(CACHE_META_KEY, JSON.stringify(meta)); } catch { /* ignore */ }
+}
+
+export function isItemExpired(item) {
+  if (!item || !item.expires_at) return false;
+  const ts = Date.parse(item.expires_at);
+  return !Number.isNaN(ts) && ts < Date.now();
+}
+
+export function isItemPublicVisible(item) {
+  if (!item) return false;
+  if (item.disabled || item.status === 'disabled' || item.status === 'deleted') return false;
+  if (isItemExpired(item)) return false;
+  return true;
+}
+
+export function isCacheStale() {
+  const meta = getCacheMeta();
+  const ref = meta.last_published_at || meta.last_synced_at;
+  if (!ref) return !navigator.onLine;
+  const ageMs = Date.now() - Date.parse(ref);
+  if (Number.isNaN(ageMs)) return false;
+  const now = new Date();
+  const isEventWindow = (now.getMonth() === 11 && now.getDate() >= 31) || (now.getMonth() === 0 && now.getDate() <= 2);
+  const maxAgeMs = isEventWindow ? 2 * 3600 * 1000 : 24 * 3600 * 1000;
+  return ageMs > maxAgeMs;
+}
+
+export function formatIstTimestamp(iso) {
+  if (!iso) return 'Not yet synced';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleString('en-IN', {
+    day: '2-digit', month: 'short', year: 'numeric',
+    hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata',
+  }) + ' IST';
+}
+
+export function statusBadgeMeta(status) {
+  switch (status) {
+    case 'confirmed_operational': return { cls: 'badge-ok', label: 'Confirmed Operational' };
+    case 'announced': return { cls: 'badge-teal', label: 'Officially Announced' };
+    case 'awaiting_confirmation': return { cls: 'badge-warn', label: 'Awaiting Confirmation' };
+    case 'closed': return { cls: 'badge-navy', label: 'Closed' };
+    case 'cancelled': return { cls: 'badge-danger', label: 'Cancelled' };
+    case 'disabled': return { cls: 'badge-muted', label: 'Unavailable' };
+    case 'pending_police_approval': return { cls: 'badge-warn', label: 'Awaiting Confirmation' };
+    default: return { cls: 'badge-muted', label: 'Reference — Verify Locally' };
+  }
+}
+
+export async function loadMergedData(baseDefaults) {
+  let base = { ...baseDefaults };
+  let source = 'bundled_baseline';
+  let lastPublished = null;
+
+  try {
+    const res = await fetch('./data/bootstrap.json', { cache: 'no-cache' });
+    if (res.ok) {
+      const json = await res.json();
+      base = { ...base, ...json };
+      lastPublished = json.meta?.last_updated || json.generated_at || null;
+    }
+  } catch { /* offline or unavailable */ }
+
+  // Try ./data/live.json or custom live_feed_url when online
+  const cfg = getSyncConfig();
+  const feedUrls = [];
+  if (cfg.live_feed_url) feedUrls.push(cfg.live_feed_url);
+  feedUrls.push('./data/live.json');
+
+  if (navigator.onLine) {
+    for (const url of feedUrls) {
+      try {
+        const res = await fetch(url, { cache: 'no-cache' });
+        if (res.ok) {
+          const live = await res.json();
+          if (live && typeof live === 'object') {
+            base = { ...base, ...live };
+            source = 'live_remote';
+            lastPublished = live.meta?.last_updated || live.published_at || lastPublished;
+            break;
+          }
+        }
+      } catch { /* optional live feed */ }
+    }
+  }
+
+  // Apply browser-published live overrides (admin dashboard immediate publish)
+  const localLive = getLocalLiveState();
+  if (localLive && typeof localLive === 'object') {
+    base = { ...base, ...localLive };
+    source = 'local_published';
+    lastPublished = localLive.meta?.last_updated || localLive.published_at || lastPublished;
+  }
+
+  const nowIso = new Date().toISOString();
+  saveCacheMeta({
+    last_synced_at: navigator.onLine ? nowIso : getCacheMeta().last_synced_at,
+    last_published_at: lastPublished || nowIso,
+    source: navigator.onLine ? source : 'cached_offline',
+  });
+
+  return {
+    ...base,
+    static_copy: true,
+    _meta: getCacheMeta(),
+  };
+}
+
+export function getParkingSlotStats(pk) {
+  const rawTotal = pk?.total_slots;
+  const rawAvail = pk?.available_slots;
+  const total = rawTotal !== undefined && rawTotal !== null && rawTotal !== '' ? Math.max(0, Math.round(Number(rawTotal))) : 0;
+  const hasCapacity = Number.isFinite(total) && total > 0;
+  const isClosed = pk?.availability_status === 'closed' || pk?.status === 'closed';
+
+  if (isClosed) {
+    return {
+      hasCapacity,
+      total: hasCapacity ? total : 0,
+      available: 0,
+      occupied: hasCapacity ? total : 0,
+      pctAvailable: 0,
+      pctOccupied: hasCapacity ? 100 : 0,
+      level: 'closed',
+      label: 'Closed',
+      color: '#0D2C4D',
+    };
+  }
+
+  if (!hasCapacity) {
+    return {
+      hasCapacity: false,
+      total: 0,
+      available: 0,
+      occupied: 0,
+      pctAvailable: 0,
+      pctOccupied: 0,
+      level: 'unknown',
+      label: 'Capacity not set',
+      color: '#607688',
+    };
+  }
+
+  const parsedAvail = rawAvail !== undefined && rawAvail !== null && rawAvail !== '' ? Math.round(Number(rawAvail)) : total;
+  const available = Number.isFinite(parsedAvail) ? Math.max(0, Math.min(total, parsedAvail)) : 0;
+  const occupied = Math.max(0, total - available);
+  const pctAvailable = Math.round((available / total) * 100);
+  const pctOccupied = 100 - pctAvailable;
+
+  let level = 'good';
+  let label = 'Space Available';
+  let color = '#197A42';
+  if (available === 0 || pk?.availability_status === 'full') {
+    level = 'full';
+    label = 'Full';
+    color = '#C82333';
+  } else if (pctAvailable <= 20) {
+    level = 'critical';
+    label = 'Almost Full';
+    color = '#C82333';
+  } else if (pctAvailable <= 45 || pk?.availability_status === 'filling_up' || pk?.availability_status === 'limited') {
+    level = 'warn';
+    label = 'Filling Up';
+    color = '#D97706';
+  }
+
+  return { hasCapacity: true, total, available, occupied, pctAvailable, pctOccupied, level, label, color };
+}
+
+export function getAggregateParkingStats(parkingList = []) {
+  const active = (parkingList || []).filter(isItemPublicVisible);
+  let total = 0;
+  let available = 0;
+  let totalHeavy = 0;
+  let totalCars = 0;
+  let total2W = 0;
+  let openLots = 0;
+  let fullLots = 0;
+  let closedLots = 0;
+  let lotsWithSlots = 0;
+
+  active.forEach((pk) => {
+    const s = getParkingSlotStats(pk);
+    totalHeavy += Math.max(0, Math.round(Number(pk.capacity_heavy) || 0));
+    totalCars += Math.max(0, Math.round(Number(pk.capacity_cars) || 0));
+    total2W += Math.max(0, Math.round(Number(pk.capacity_2w) || 0));
+    if (s.level === 'closed') {
+      closedLots++;
+    } else if (s.level === 'full') {
+      fullLots++;
+    } else {
+      openLots++;
+    }
+    if (s.hasCapacity) {
+      total += s.total;
+      available += s.available;
+      lotsWithSlots++;
+    }
+  });
+
+  const occupied = Math.max(0, total - available);
+  const pctAvailable = total > 0 ? Math.round((available / total) * 100) : 0;
+  const pctOccupied = total > 0 ? 100 - pctAvailable : 0;
+  let level = 'good';
+  let color = '#197A42';
+  if (total === 0) {
+    level = 'unknown'; color = '#607688';
+  } else if (available === 0) {
+    level = 'full'; color = '#C82333';
+  } else if (pctAvailable <= 20) {
+    level = 'critical'; color = '#C82333';
+  } else if (pctAvailable <= 45) {
+    level = 'warn'; color = '#D97706';
+  }
+
+  return {
+    totalLots: active.length,
+    lotsWithSlots,
+    openLots,
+    fullLots,
+    closedLots,
+    total,
+    available,
+    occupied,
+    totalHeavy,
+    totalCars,
+    total2W,
+    pctAvailable,
+    pctOccupied,
+    level,
+    color,
+  };
+}
+
+export function sortParkingBySpace(parkingList = []) {
+  const rank = (pk) => {
+    const s = getParkingSlotStats(pk);
+    if (s.level === 'closed') return -2;
+    if (!s.hasCapacity) return -1;
+    return s.pctAvailable;
+  };
+  return [...parkingList].sort((a, b) => {
+    const diff = rank(b) - rank(a);
+    if (diff !== 0) return diff;
+    return (Number(a.lot_no) || 0) - (Number(b.lot_no) || 0);
+  });
+}
+
+export function renderSlotMeterHtml(pk, { compact = false } = {}) {
+  const s = getParkingSlotStats(pk);
+  if (!s.hasCapacity) {
+    return `
+      <div class="slot-meter slot-meter-unknown ${compact ? 'is-compact' : ''}">
+        <div class="slot-meter-head">
+          <span class="slot-meter-title">Parking Space</span>
+          <span class="slot-meter-badge badge-muted">Status pending</span>
+        </div>
+        <div class="slot-meter-track"><div class="slot-meter-fill" style="width:0%;background:${s.color}"></div></div>
+        <div class="slot-meter-foot"><span>Space availability not yet published.</span></div>
+      </div>
+    `;
+  }
+  const heavy = Math.max(0, Math.round(Number(pk?.capacity_heavy) || 0));
+  const cars = Math.max(0, Math.round(Number(pk?.capacity_cars) || 0));
+  const twoW = Math.max(0, Math.round(Number(pk?.capacity_2w) || 0));
+  const breakdownChips = [
+    heavy > 0 ? `<span class="slot-vchip"><b>Heavy</b></span>` : '',
+    cars > 0 ? `<span class="slot-vchip"><b>Cars</b></span>` : '',
+    twoW > 0 ? `<span class="slot-vchip"><b>2W</b></span>` : '',
+  ].filter(Boolean).join('');
+
+  return `
+    <div class="slot-meter slot-meter-${s.level} ${compact ? 'is-compact' : ''}" role="group" aria-label="Parking space availability: ${s.level === 'closed' ? 'Closed' : `${s.pctAvailable}% available`}">
+      <div class="slot-meter-head">
+        <div class="slot-meter-numbers">
+          <strong class="slot-avail-num">${s.level === 'closed' ? '0%' : `${s.pctAvailable}%`}</strong>
+          <span class="slot-of">${s.level === 'closed' ? 'closed' : 'space available'}</span>
+        </div>
+        <span class="slot-meter-pct" style="background:${s.color}">${s.level === 'closed' ? 'Closed' : `${s.pctAvailable}% free`}</span>
+      </div>
+      <div class="slot-meter-track" role="progressbar" aria-valuenow="${s.pctAvailable}" aria-valuemin="0" aria-valuemax="100" aria-label="${s.pctAvailable}% space available">
+        <div class="slot-meter-fill" style="width:${s.pctAvailable}%;background:${s.color}"></div>
+      </div>
+      <div class="slot-meter-foot">
+        <span><i class="slot-dot" style="background:${s.color}"></i>${s.label}</span>
+        <span>${s.level === 'closed' ? 'Temporarily closed' : `${s.pctOccupied}% occupied`}</span>
+      </div>
+      ${breakdownChips ? `<div class="slot-vbreakdown">${breakdownChips}</div>` : ''}
+    </div>
+  `;
+}
+
+export function publishLocalLiveState(fullData, actor = 'admin') {
+  const nowIso = new Date().toISOString();
+  const payload = {
+    meta: {
+      ...(fullData.meta || {}),
+      last_updated: nowIso,
+      published_by: actor,
+    },
+    published_at: nowIso,
+    facilities: fullData.facilities || [],
+    parking: fullData.parking || [],
+    announcements: fullData.announcements || [],
+    shuttle_routes: fullData.shuttle_routes || [],
+    new_year_info: fullData.new_year_info || [],
+    traffic_diversions: fullData.traffic_diversions || [],
+    road_blockings: fullData.road_blockings || [],
+    pass_entry_points: fullData.pass_entry_points || [],
+    emergency_contacts: fullData.emergency_contacts || [],
+    places: fullData.places || [],
+    two_wheeler_streets: fullData.two_wheeler_streets || [],
+    green_corridors: fullData.green_corridors || [],
+    vehicle_passes: fullData.vehicle_passes || [],
+    church_arrangements: fullData.church_arrangements || [],
+    pending_confirmations: fullData.pending_confirmations || [],
+    dos_list: fullData.dos_list || [],
+    donts_list: fullData.donts_list || [],
+    flag_risks: fullData.flag_risks || [],
+    what_if_guide: fullData.what_if_guide || [],
+    step_by_step: fullData.step_by_step || [],
+    itineraries: fullData.itineraries || [],
+    traveller_profiles: fullData.traveller_profiles || [],
+  };
+  localStorage.setItem(LIVE_KEY, JSON.stringify(payload));
+  saveCacheMeta({
+    last_synced_at: nowIso,
+    last_published_at: nowIso,
+    source: 'local_published',
+  });
+  if (bc) bc.postMessage({ type: 'LIVE_UPDATE', at: nowIso });
+  return payload;
+}
+
+export function clearLocalLiveState() {
+  localStorage.removeItem(LIVE_KEY);
+  if (bc) bc.postMessage({ type: 'LIVE_UPDATE', at: new Date().toISOString() });
+}
+
+export async function publishToRemoteGitHub(payload) {
+  const cfg = getSyncConfig();
+  if (!cfg.github_repo || !cfg.github_token) {
+    throw new Error('GitHub repository (owner/repo) and Personal Access Token are required for remote publishing.');
+  }
+  const branch = cfg.github_branch || 'main';
+  const filePath = cfg.github_path || 'data/live.json';
+  const apiUrl = `https://api.github.com/repos/${cfg.github_repo}/contents/${filePath}`;
+  const headers = {
+    Authorization: `Bearer ${cfg.github_token}`,
+    Accept: 'application/vnd.github+json',
+    'Content-Type': 'application/json',
+  };
+
+  let sha = null;
+  const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+  if (getRes.ok) {
+    const existing = await getRes.json();
+    sha = existing.sha;
+  }
+
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+  const putRes = await fetch(apiUrl, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({
+      message: `Live update via Puduvai Raksha Operations (${new Date().toISOString()})`,
+      content,
+      branch,
+      ...(sha ? { sha } : {}),
+    }),
+  });
+  if (!putRes.ok) {
+    const err = await putRes.text();
+    throw new Error(`Remote publish failed (${putRes.status}): ${err}`);
+  }
+  return await putRes.json();
+}
+
+export function onLiveBroadcast(callback) {
+  if (!bc) return () => {};
+  const handler = (ev) => {
+    if (ev.data?.type === 'LIVE_UPDATE') callback(ev.data);
+  };
+  bc.addEventListener('message', handler);
+  return () => bc.removeEventListener('message', handler);
+}

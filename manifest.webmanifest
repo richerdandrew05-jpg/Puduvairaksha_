@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "Puduvai Raksha: Puducherry New Year guide",
+  "short_name": "Puduvai Raksha",
+  "description": "Ami guides visitors through Puducherry New Year 2027 with parking information, shuttle routes, safety guidance and emergency contacts.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#0D2C4D",
+  "theme_color": "#0D2C4D",
+  "categories": [
+    "travel",
+    "utilities",
+    "navigation"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
