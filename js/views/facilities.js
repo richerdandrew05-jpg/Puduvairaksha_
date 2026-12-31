@@ -44,7 +44,7 @@ function prettyType(t) {
 
 export function renderFacilities(container, ctx) {
   const facilities = (ctx.data.facilities || []).filter(isItemPublicVisible);
-  const parking = (ctx.data.parking || []).filter(isItemPublicVisible);
+  let parking = (ctx.data.parking || []).filter(isItemPublicVisible);
 
   // Include any custom categories created by Admin
   const knownKeys = new Set(BASE_TYPES.map(([k]) => k));
@@ -60,6 +60,9 @@ export function renderFacilities(container, ctx) {
 
   function draw() {
     const agg = getAggregateParkingStats(parking);
+    const known = agg.total > 0;
+    const freePct = known ? `${agg.pctAvailable}%` : '—';
+    const usedPct = known ? `${agg.pctOccupied}%` : '—';
     const filteredParking = sortParkingBySpace(parking)
       .filter((pk) => {
         if (slotFilter === 'all') return true;
@@ -85,7 +88,7 @@ export function renderFacilities(container, ctx) {
       <section class="slot-summary-panel" id="parkingSlotsSection" aria-labelledby="parkingSlotsHeading">
         <div class="slot-panel-head">
           <div>
-            <div class="eyebrow" style="color:var(--gold)">LIVE PARKING SPACE AVAILABILITY · ${agg.totalLots} ACTIVE LOTS</div>
+            <div class="eyebrow" style="color:var(--gold)">${ctx.data._parking?.source === 'live' ? 'LIVE ' : ''}PARKING SPACE AVAILABILITY · ${agg.totalLots} ACTIVE LOTS</div>
             <h2 id="parkingSlotsHeading">Parking Space Availability Meter</h2>
             <p>Check available space percentage and occupancy meter across every designated parking lot.</p>
           </div>
@@ -95,12 +98,12 @@ export function renderFacilities(container, ctx) {
         <div class="slot-kpi-grid">
           <div class="slot-kpi">
             <span class="slot-kpi-label">Space Available</span>
-            <strong class="slot-kpi-val" style="color:#4ADE80">${agg.pctAvailable}%</strong>
+            <strong class="slot-kpi-val" style="color:#4ADE80">${freePct}</strong>
             <small>of total parking space</small>
           </div>
           <div class="slot-kpi">
             <span class="slot-kpi-label">Space Occupied</span>
-            <strong class="slot-kpi-val" style="color:#FBBF24">${agg.pctOccupied}%</strong>
+            <strong class="slot-kpi-val" style="color:#FBBF24">${usedPct}</strong>
             <small>currently filled</small>
           </div>
           <div class="slot-kpi">
@@ -115,10 +118,10 @@ export function renderFacilities(container, ctx) {
           </div>
         </div>
 
-        <div class="slot-overall-meter" role="group" aria-label="Overall parking availability: ${agg.pctAvailable}% free">
+        <div class="slot-overall-meter" role="group" aria-label="Overall parking availability: ${known ? `${agg.pctAvailable}% free` : 'not confirmed'}">
           <div class="slot-overall-labels">
-            <span><strong>Overall Free Space Meter:</strong> ${agg.pctAvailable}% available · ${agg.pctOccupied}% occupied</span>
-            <span class="slot-meter-pct" style="background:${agg.color}">${agg.pctAvailable}% Available</span>
+            <span><strong>Overall Free Space Meter:</strong> ${known ? `${agg.pctAvailable}% available · ${agg.pctOccupied}% occupied` : 'Not confirmed right now'}</span>
+            <span class="slot-meter-pct" style="background:${agg.color}">${freePct} Available</span>
           </div>
           <div class="slot-meter-track slot-track-lg" role="progressbar" aria-valuenow="${agg.pctAvailable}" aria-valuemin="0" aria-valuemax="100">
             <div class="slot-meter-fill" style="width:${agg.pctAvailable}%;background:${agg.color}"></div>
@@ -220,7 +223,7 @@ export function renderFacilities(container, ctx) {
       <div class="page-wrap">
         <div class="page-header">
           <div>
-            <div class="eyebrow">ESSENTIALS, LACTATION &amp; PARKING · ${facilities.length} FACILITIES · ${agg.pctAvailable}% SPACE FREE</div>
+            <div class="eyebrow">ESSENTIALS, LACTATION &amp; PARKING · ${facilities.length} FACILITIES · ${freePct} SPACE FREE</div>
             <h1>Public Facilities</h1>
             <p>Live parking space meter, hospitals, lactation rooms, 24×7 pharmacies, public toilets, police stations, transport hubs, fuel stations, ATMs, and tourist help desks across Puducherry.</p>
           </div>
@@ -231,7 +234,7 @@ export function renderFacilities(container, ctx) {
 
         <div class="tabs" role="tablist" aria-label="Facilities view sections">
           <button class="tab-btn ${activeSection === 'all' ? 'active' : ''}" data-fsec="all">Overview (Space + Facilities)</button>
-          <button class="tab-btn ${activeSection === 'parking' ? 'active' : ''}" data-fsec="parking">Parking Space (${agg.pctAvailable}% Free)</button>
+          <button class="tab-btn ${activeSection === 'parking' ? 'active' : ''}" data-fsec="parking">Parking Space (${freePct} Free)</button>
           <button class="tab-btn ${activeSection === 'facilities' ? 'active' : ''}" data-fsec="facilities">Facilities &amp; Lactation (${facilities.length})</button>
         </div>
 
@@ -276,4 +279,14 @@ export function renderFacilities(container, ctx) {
   }
 
   draw();
+  ctx.onParkingChange(() => {
+    parking = (ctx.data.parking || []).filter(isItemPublicVisible);
+    const typing = document.activeElement?.id === 'facSearch' ? document.activeElement.selectionStart : null;
+    draw();
+    if (typing !== null) {
+      const inp = container.querySelector('#facSearch');
+      inp?.focus({ preventScroll: true });
+      inp?.setSelectionRange(typing, typing);
+    }
+  });
 }

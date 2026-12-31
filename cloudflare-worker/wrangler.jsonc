@@ -1,0 +1,25 @@
+{
+  // Parking API. Deployed separately from the website: `npx wrangler deploy` in this folder.
+  "name": "puduvairaksha-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true,
+  "keep_vars": true,
+  // Serves the API on the website's own address too, so the admin cookie is first-party
+  // (SameSite=Strict). This is a Worker route. It changes no DNS record.
+  "routes": [{ "pattern": "puduvairaksha.in/api/*", "zone_name": "puduvairaksha.in" }],
+  "vars": {
+    "ADMIN_ORIGINS": "https://puduvairaksha.in",
+    "SUPER_ADMIN_USERNAME": "superadmin"
+  },
+  // Secrets, set in Cloudflare and never here: ADMIN_PASSWORD, SESSION_SECRET
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "puduvairaksha-db",
+      "database_id": "7a2bbac5-fd65-4822-8d5f-31214b73126b",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}

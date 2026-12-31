@@ -1,10 +1,13 @@
 /* Puduvai Raksha — Live Data Store, Offline Sync & Immediate Publishing
  * Supports:
+ * 0. Parking: always from the API (Cloudflare D1), see "Live parking" below
  * 1. Bundled baseline (./data/bootstrap.json)
  * 2. Optional live JSON feed (./data/live.json or admin-configured HTTPS endpoint)
  * 3. Instant browser-published live state (localStorage + BroadcastChannel)
  * 4. Optional 1-click remote publish to GitHub Contents API (data/live.json)
  */
+
+import { apiAsset, apiRequest } from './api.js';
 
 const LIVE_KEY = 'pr_live_state_v1';
 const CACHE_META_KEY = 'pr_cache_meta_v1';
@@ -90,7 +93,84 @@ export function statusBadgeMeta(status) {
   }
 }
 
+/* ---- Live parking ----
+ * D1, read through the API, is the only source of live parking data. The copy kept on the device is
+ * shown only when the API cannot be reached, and is always labelled with its time. The lots bundled with
+ * the site give names and locations only: their space counts were never live, so they are not shown. */
+const LAST_KNOWN_KEY = 'pr_parking_last_known_v1';
+const OUTDATED_AFTER_MS = 90 * 1000;
+let liveParking = null;
+let parkingRequest = null;
+let bundledParking = {};
+
+function withPhotoAddresses(pk) {
+  return { ...pk, photo_url: apiAsset(pk.photo_url), map_url: apiAsset(pk.map_url) };
+}
+
+async function requestParking() {
+  const res = await apiRequest('/api/parking');
+  if (!Array.isArray(res.parking)) throw new Error('Unexpected parking data.');
+  liveParking = {
+    parking: res.parking.map(withPhotoAddresses),
+    two_wheeler_streets: res.two_wheeler_streets || [],
+    updated_at: res.updated_at,
+    fetched_at: new Date().toISOString(),
+  };
+  try { localStorage.setItem(LAST_KNOWN_KEY, JSON.stringify(liveParking)); } catch { /* storage full or blocked */ }
+  return { ...liveParking, source: 'live' };
+}
+
+/* The live answer, or null. With maxWaitMs, a slow answer is not waited for: the next refresh picks it up. */
+function askForParking(maxWaitMs = 0) {
+  parkingRequest ||= requestParking().finally(() => { parkingRequest = null; });
+  const answers = [parkingRequest.catch(() => null)];
+  if (maxWaitMs) answers.push(new Promise((done) => setTimeout(() => done(null), maxWaitMs)));
+  return Promise.race(answers);
+}
+
+/* Never throws. */
+export async function loadParking() {
+  return (await askForParking()) || lastKnownParking();
+}
+
+function lastKnownParking() {
+  if (liveParking && navigator.onLine && Date.now() - Date.parse(liveParking.fetched_at) < OUTDATED_AFTER_MS) {
+    return { ...liveParking, source: 'live' };
+  }
+  let known = liveParking;
+  if (!known) {
+    try { known = JSON.parse(localStorage.getItem(LAST_KNOWN_KEY) || 'null'); } catch { known = null; }
+  }
+  if (known && Array.isArray(known.parking)) {
+    return { ...known, parking: known.parking.map((pk) => ({ ...pk, is_stale: true })), source: 'last_known' };
+  }
+  return {
+    parking: (bundledParking.parking || []).map((pk) => ({ ...pk, unconfirmed: true, availability_status: 'unknown_no_sensor' })),
+    two_wheeler_streets: bundledParking.two_wheeler_streets || [],
+    updated_at: null,
+    fetched_at: null,
+    source: 'bundled',
+  };
+}
+
+/* Puts a parking result into the site data. Returns true when something visible changed. */
+export function applyParking(data, result) {
+  const { parking, two_wheeler_streets, ...info } = result;
+  const seen = (d) => JSON.stringify([d.parking, d.two_wheeler_streets, d._parking?.source]);
+  const before = seen(data);
+  Object.assign(data, { parking, two_wheeler_streets, _parking: info });
+  return seen(data) !== before;
+}
+
+/* Feeds and browser-saved changes from the earlier version may hold old parking lists. */
+function withoutParking(feed) {
+  const { parking, two_wheeler_streets, ...rest } = feed;
+  return rest;
+}
+
 export async function loadMergedData(baseDefaults) {
+  // Started first, so parking does not wait for the other files.
+  const parkingAnswer = askForParking(4000);
   let base = { ...baseDefaults };
   let source = 'bundled_baseline';
   let lastPublished = null;
@@ -99,7 +179,8 @@ export async function loadMergedData(baseDefaults) {
     const res = await fetch('./data/bootstrap.json', { cache: 'no-cache' });
     if (res.ok) {
       const json = await res.json();
-      base = { ...base, ...json };
+      bundledParking = { parking: json.parking, two_wheeler_streets: json.two_wheeler_streets };
+      base = { ...base, ...withoutParking(json) };
       lastPublished = json.meta?.last_updated || json.generated_at || null;
     }
   } catch { /* offline or unavailable */ }
@@ -117,7 +198,7 @@ export async function loadMergedData(baseDefaults) {
         if (res.ok) {
           const live = await res.json();
           if (live && typeof live === 'object') {
-            base = { ...base, ...live };
+            base = { ...base, ...withoutParking(live) };
             source = 'live_remote';
             lastPublished = live.meta?.last_updated || live.published_at || lastPublished;
             break;
@@ -130,7 +211,7 @@ export async function loadMergedData(baseDefaults) {
   // Apply browser-published live overrides (admin dashboard immediate publish)
   const localLive = getLocalLiveState();
   if (localLive && typeof localLive === 'object') {
-    base = { ...base, ...localLive };
+    base = { ...base, ...withoutParking(localLive) };
     source = 'local_published';
     lastPublished = localLive.meta?.last_updated || localLive.published_at || lastPublished;
   }
@@ -141,6 +222,8 @@ export async function loadMergedData(baseDefaults) {
     last_published_at: lastPublished || nowIso,
     source: navigator.onLine ? source : 'cached_offline',
   });
+
+  applyParking(base, (await parkingAnswer) || lastKnownParking());
 
   return {
     ...base,
@@ -153,7 +236,7 @@ export function getParkingSlotStats(pk) {
   const rawTotal = pk?.total_slots;
   const rawAvail = pk?.available_slots;
   const total = rawTotal !== undefined && rawTotal !== null && rawTotal !== '' ? Math.max(0, Math.round(Number(rawTotal))) : 0;
-  const hasCapacity = Number.isFinite(total) && total > 0;
+  const hasCapacity = Number.isFinite(total) && total > 0 && !pk?.unconfirmed;
   const isClosed = pk?.availability_status === 'closed' || pk?.status === 'closed';
 
   if (isClosed) {
@@ -365,7 +448,8 @@ export function publishLocalLiveState(fullData, actor = 'admin') {
     itineraries: fullData.itineraries || [],
     traveller_profiles: fullData.traveller_profiles || [],
   };
-  localStorage.setItem(LIVE_KEY, JSON.stringify(payload));
+  // Parking is saved in the database, never in this browser. The returned payload keeps it for backups.
+  localStorage.setItem(LIVE_KEY, JSON.stringify(withoutParking(payload)));
   saveCacheMeta({
     last_synced_at: nowIso,
     last_published_at: nowIso,
@@ -373,6 +457,11 @@ export function publishLocalLiveState(fullData, actor = 'admin') {
   });
   if (bc) bc.postMessage({ type: 'LIVE_UPDATE', at: nowIso });
   return payload;
+}
+
+/* Tells other tabs of this browser to refresh now. */
+export function announceUpdate() {
+  if (bc) bc.postMessage({ type: 'LIVE_UPDATE', at: new Date().toISOString() });
 }
 
 export function clearLocalLiveState() {
