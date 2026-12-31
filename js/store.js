@@ -148,6 +148,10 @@ async function savedParking() {
     if (!newest || at(newest.time) <= at(pk.last_updated)) return pk;
     times.push(newest.time);
     const lot = { ...pk, ...newest.fields, unconfirmed: false, is_stale: false, last_updated: newest.time };
+    if (newest.freePct !== undefined) {
+      lot.total_slots = Number(pk.total_slots) > 0 ? Number(pk.total_slots) : 100;
+      lot.available_slots = Math.round((lot.total_slots * newest.freePct) / 100);
+    }
     if (!lot.availability_status) lot.availability_status = statusFromSpaces(lot);
     return lot;
   });
@@ -180,22 +184,20 @@ async function readBackup() {
   return updates.filter((u) => Date.parse(u.time) < Date.now() + 10 * 60 * 1000);
 }
 
-/* Columns: Lot, Parking name, Total spaces, Free spaces, Status, Last updated (2026-12-31 23:30, India time). */
+/* Columns: Lot, Parking name, Total spaces, Free %, Status, Last updated (2026-12-31 23:30, India time).
+ * Free % is a number from 0 to 100. The total is not read: the website already knows it. */
 function readSheet(csv) {
   const rows = csv.split(/\r?\n/).map((line) => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => (m[1] ?? m[2]).trim()));
-  const number = (text) => (/^\d[\d,]*$/.test(text || '') ? Number(text.replaceAll(',', '')) : NaN);
-  return rows.flatMap(([lot, , totalText, freeText, statusText, timeText]) => {
-    const total = number(totalText);
-    const free = number(freeText);
+  return rows.flatMap(([lot, , , freeText, statusText, timeText]) => {
+    const free = /^\d+(\.\d+)?\s*%?$/.test(freeText || '') ? parseFloat(freeText) : NaN;
     const time = /^(\d{4}-\d\d-\d\d)[ T](\d{1,2}):(\d\d)/.exec(timeText || '');
-    if (!/^P\d+$/i.test(lot) || !(total > 0) || Number.isNaN(free) || !time) return [];
+    if (!/^P\d+$/i.test(lot) || !(free <= 100) || !time) return [];
     const status = (statusText || '').toLowerCase().replace(' ', '_');
     return [{
       lot: lot.toUpperCase(),
       time: `${time[1]}T${time[2].padStart(2, '0')}:${time[3]}:00+05:30`,
+      freePct: status === 'full' ? 0 : free,
       fields: {
-        total_slots: total,
-        available_slots: status === 'full' ? 0 : Math.min(free, total),
         availability_status: ['open', 'filling_up', 'full', 'closed'].includes(status) ? status : '',
       },
     }];
