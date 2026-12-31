@@ -12,11 +12,12 @@ const reply = (data, status = 200, headers = {}) => new Response(JSON.stringify(
   headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers },
 });
 
-async function sameKey(given, expected) {
-  if (!expected) return false;
-  const digest = (s) => crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  const [a, b] = await Promise.all([digest(given), digest(expected)]);
-  return crypto.subtle.timingSafeEqual(a, b);
+// Cloudflare holds only the key's SHA-256. The key itself stays on the sender's computer.
+async function rightKey(given, sha256) {
+  if (!sha256) return false;
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(given));
+  const hex = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return hex === sha256;
 }
 
 /* Keeps only usable positions, with only the fields that visitors may see. */
@@ -47,7 +48,7 @@ export default {
 
     if (request.method === 'POST') {
       const key = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
-      if (!(await sameKey(key, env.SENDER_KEY))) return reply({ ok: false, error: 'Wrong key.' }, 401);
+      if (!(await rightKey(key, env.SENDER_KEY_SHA256))) return reply({ ok: false, error: 'Wrong key.' }, 401);
       if (ended) return reply({ ok: false, error: 'Bus tracking has ended.' }, 410);
       const text = await request.text();
       let body;

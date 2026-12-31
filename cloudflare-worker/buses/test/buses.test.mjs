@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -10,7 +11,7 @@ const cwd = new URL('..', import.meta.url).pathname;
 const children = [];
 function start(port, endsAt) {
   const child = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(port), '--inspector-port', String(port + 100),
-    '--persist-to', mkdtempSync(join(tmpdir(), 'buses-')), '--var', 'SENDER_KEY:test-key', '--var', `ENDS_AT:${endsAt}`],
+    '--persist-to', mkdtempSync(join(tmpdir(), 'buses-')), '--var', `SENDER_KEY_SHA256:${createHash('sha256').update('test-key').digest('hex')}`, '--var', `ENDS_AT:${endsAt}`],
   { cwd, detached: true, stdio: 'ignore', env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } });
   children.push(child);
   return `http://127.0.0.1:${port}/api/buses`;
