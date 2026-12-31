@@ -39,7 +39,7 @@ export function renderHome(container, ctx) {
           <div class="hero-links">
             <button type="button" id="homeTravBtn">${icon('person', 18)} ${T('change_traveller')}</button>
             <button type="button" id="homeLangBtn">${icon('globe', 18)} ${T('language')}</button>
-            ${canInstall ? `<button type="button" id="heroInstallBtn" class="install-app-highlight">${icon('download', 18)} ${T('install_app')}</button>` : ''}
+            ${canInstall ? `<button type="button" id="heroInstallBtn" class="install-app-highlight">${icon('download', 18)} ${installLabel}</button>` : ''}
           </div>
         </div>
         <button type="button" class="hero-ami" id="amiStage" aria-label="Ami">
