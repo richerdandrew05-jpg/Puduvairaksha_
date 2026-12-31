@@ -38,6 +38,12 @@ test('rejects a wrong key and bad data', async () => {
   assert.equal((await post(live, {})).status, 400);
 });
 
+test('accepts the key in the body, for a sender in a browser tab', async () => {
+  const send = (key) => fetch(live, { method: 'POST', body: JSON.stringify({ key, buses: [] }) });
+  assert.equal((await send('wrong')).status, 401);
+  assert.equal((await send('test-key')).status, 200);
+});
+
 test('publishes only fresh buses in the shuttle area, without vehicle numbers', async () => {
   const good = { lat: 11.917316, lon: 79.826637, at: at(1), moving: true };
   const res = await post(live, { buses: [
