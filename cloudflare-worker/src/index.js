@@ -2,6 +2,7 @@
 import { ApiError, json, readJson } from './http.js';
 import { createUser, getSession, listAudit, listUsers, login, logout, requireOrigin, requirePermission, updateUser } from './auth.js';
 import { createLot, deleteLot, getPhoto, getPublic, listAdmin, listPublic, saveStreets, updateLot } from './parking.js';
+import { createAlert, deleteAlert, getMissingPhoto, listAlerts, updateAlert } from './missing.js';
 
 // Public parking data may be read from any site. Admin responses never carry CORS headers.
 const PUBLIC = { 'Access-Control-Allow-Origin': '*' };
@@ -23,6 +24,8 @@ async function publicRoute(request, env, path) {
   if (lot) return json(await getPublic(env, lot[1]), 200, PUBLIC);
   const photo = path.match(/^\/api\/photos\/([a-f0-9]{32})$/);
   if (photo) return getPhoto(env, photo[1]);
+  const missingPhoto = path.match(/^\/api\/photos\/missing-([a-f0-9]{32})$/);
+  if (missingPhoto) return getMissingPhoto(env, missingPhoto[1]);
   throw new ApiError(404, 'not_found', 'Not found.');
 }
 
@@ -63,6 +66,24 @@ async function adminRoute(request, env, url) {
     const actor = await requirePermission(request, env, 'parking');
     if (actor.role !== 'primary_admin') throw new ApiError(403, 'not_permitted', 'Only the Primary Administrator can delete a parking lot. You can disable it instead.');
     return json(await deleteLot(env, actor, lot[1], url.searchParams.get('version')));
+  }
+
+  if (path === '/missing' && method === 'GET') {
+    await requirePermission(request, env, 'announcements');
+    return json(await listAlerts(env));
+  }
+  if (path === '/missing' && method === 'POST') {
+    const actor = await requirePermission(request, env, 'announcements');
+    return json(await createAlert(env, actor, await readJson(request)), 201);
+  }
+  const missing = path.match(/^\/missing\/([^/]+)$/);
+  if (missing && method === 'PUT') {
+    const actor = await requirePermission(request, env, 'announcements');
+    return json(await updateAlert(env, actor, missing[1], await readJson(request)));
+  }
+  if (missing && method === 'DELETE') {
+    const actor = await requirePermission(request, env, 'announcements');
+    return json(await deleteAlert(env, actor, missing[1], url.searchParams.get('reason')));
   }
 
   if (path === '/users' && method === 'GET') {

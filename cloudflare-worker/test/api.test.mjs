@@ -140,6 +140,41 @@ test('uploaded photos are stored separately and served', async () => {
   assert.equal(Buffer.from(photo.body).toString('base64'), 'iVBORw0KGgo=');
 });
 
+const alert = (extra = {}) => ({ name: 'Test Child', age: '8', gender: 'Girl', description: 'Red shirt', last_seen: 'Beach', seen_at: '10 PM', contact: '112', hours: 12, confirmed: true, photo: 'data:image/png;base64,iVBORw0KGgo=', ...extra });
+
+test('missing person alerts: shown, edited, and fully deleted', async () => {
+  const people = async () => (await call('GET', '/api/parking')).body.missing_persons;
+  const updated = (await call('GET', '/api/parking')).body.updated_at;
+  assert.deepEqual(await people(), []);
+  assert.equal((await call('POST', '/api/admin/missing', { body: alert() })).status, 401);
+  assert.equal((await call('POST', '/api/admin/missing', { body: alert(), cookie: superCookie, origin: 'https://evil.example' })).status, 403);
+  for (const bad of [{ confirmed: false }, { name: ' ' }, { contact: 'javascript:1' }, { hours: 900 }, { photo: 'data:text/html;base64,AAAA' }, { description: 'x'.repeat(401) }]) {
+    assert.equal((await call('POST', '/api/admin/missing', { body: alert(bad), cookie: superCookie })).status, 422, JSON.stringify(bad).slice(0, 40));
+  }
+  const { id } = (await call('POST', '/api/admin/missing', { body: alert(), cookie: superCookie })).body;
+  const [seen] = await people();
+  assert.deepEqual([seen.name, seen.contact, 'photo' in seen, 'version' in seen], ['Test Child', '112', false, false]);
+  assert.equal((await call('GET', '/api/parking')).body.updated_at, updated); // parking times are not touched
+  const photo = await call('GET', `/${seen.photo_url}`);
+  assert.deepEqual([photo.status, photo.headers.get('Content-Type'), photo.headers.get('Cache-Control')], [200, 'image/png', 'private, no-store']);
+
+  const edit = (version) => call('PUT', `/api/admin/missing/${id}`, { body: alert({ photo: undefined, description: 'Blue shirt', version }), cookie: superCookie });
+  assert.equal((await edit(1)).status, 200);
+  assert.equal((await edit(1)).status, 409);
+  assert.deepEqual([(await people())[0].description, (await call('GET', `/${seen.photo_url}`)).status], ['Blue shirt', 200]);
+
+  assert.equal((await call('DELETE', `/api/admin/missing/${id}?reason=found`, { cookie: superCookie })).status, 200);
+  assert.deepEqual([await people(), (await call('GET', `/${seen.photo_url}`)).status], [[], 404]);
+  assert.equal(server.sql("SELECT COUNT(*) AS n FROM site_data WHERE data_json LIKE '%Test Child%'")[0].n, 0);
+  assert.equal(server.sql("SELECT COUNT(*) AS n FROM audit_log WHERE item_name || details || COALESCE(before_json, '') LIKE '%Test Child%'")[0].n, 0);
+
+  await call('POST', '/api/admin/missing', { body: alert(), cookie: superCookie });
+  server.sql("UPDATE site_data SET data_json = json_set(data_json, '$.expires_at', '2020-01-01T00:00:00.000Z') WHERE key LIKE 'missing:%'");
+  assert.deepEqual(await people(), []);
+  await call('GET', '/api/admin/missing', { cookie: superCookie });
+  assert.equal(server.sql("SELECT COUNT(*) AS n FROM site_data WHERE key LIKE 'missing:%'")[0].n, 0);
+});
+
 test('street list saves with conflict protection', async () => {
   const save = (version, list) => call('PUT', '/api/admin/two-wheeler-streets', { body: { version, two_wheeler_streets: list }, cookie: superCookie });
   assert.equal((await save(1, ['One Street'])).status, 200);

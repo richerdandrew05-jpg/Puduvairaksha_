@@ -27,6 +27,7 @@ import {
   statusBadgeMeta,
 } from '../store.js';
 import { clearVehicleSpace, setVehicleSpace, vehicleSpace, vehicleTypes } from '../vehicle-slots.js';
+import { missingHtml } from '../missing.js';
 import { directionsUrl, qrUrl } from '../parked.js';
 import { renderQRSvg } from '../qrcode.js';
 
@@ -209,7 +210,7 @@ export async function renderAdmin(container, ctx) {
   let placeCatFilter = 'all';
 
   /* Parking as stored in the database, including disabled lots. Loaded from the API, never from this browser. */
-  const db = { parking: [], streets: [], streetsVersion: 0, error: '' };
+  const db = { parking: [], streets: [], streetsVersion: 0, missing: [], error: '' };
   let serverAudit = [];
   let saving = false;
 
@@ -222,6 +223,7 @@ export async function renderAdmin(container, ctx) {
         db.streets = res.two_wheeler_streets;
         db.streetsVersion = res.two_wheeler_streets_version;
       }
+      if (hasPermission(session, 'announcements')) db.missing = (await apiRequest('/api/admin/missing')).missing_persons;
       serverAudit = await getServerAudit();
       db.error = '';
     } catch (err) {
@@ -919,6 +921,46 @@ export async function renderAdmin(container, ctx) {
     });
   }
 
+  /* ---------------- MISSING PERSON EDITOR ---------------- */
+  function openMissingEditor(person = null) {
+    const p = person || { contact: '112' };
+    const field = (label, name, attrs = '', hint = '') => `<div class="field"><label for="mp_${name}">${label}</label><input id="mp_${name}" name="${name}" value="${escapeHtml(p[name] || '')}" ${attrs}>${hint ? `<small>${hint}</small>` : ''}</div>`;
+    ctx.openModal(person ? 'EDIT ALERT' : 'NEW ALERT', 'Missing person', `
+      <form id="mpForm" class="form-grid">
+        ${field('Name', 'name', 'required maxlength="80"', 'For a child, the first name is enough.')}
+        <div class="form-row-2">${field('Age', 'age', 'maxlength="20" placeholder="e.g. 8 years"')}${field('Gender', 'gender', 'maxlength="20"')}</div>
+        <div class="field"><label for="mp_description">Clothes and other details</label><textarea id="mp_description" name="description" rows="3" required maxlength="400" placeholder="e.g. Red shirt, blue jeans, speaks Tamil">${escapeHtml(p.description || '')}</textarea></div>
+        <div class="form-row-2">${field('Last seen at', 'last_seen', 'required maxlength="200" placeholder="e.g. Near Gandhi statue"')}${field('Time last seen', 'seen_at', 'maxlength="60" placeholder="e.g. 10:30 PM"')}</div>
+        ${field('Phone number to call', 'contact', 'required inputmode="tel" maxlength="17"', 'Use a police number. Do not put a family member’s number on a public page.')}
+        <div class="field"><label for="mp_photo">Photo${p.photo_url ? ' (leave empty to keep the current photo)' : ''}</label><input id="mp_photo" type="file" accept="image/*"></div>
+        ${p.photo_url ? '<label><input type="checkbox" name="remove_photo"> Remove the current photo</label>' : ''}
+        <div class="field"><label for="mp_hours">Show for</label><select id="mp_hours" name="hours">${[[6, '6 hours'], [12, '12 hours'], [24, '24 hours'], [48, '48 hours']].map(([h, l]) => `<option value="${h}" ${h === 12 ? 'selected' : ''}>${l} from now</option>`).join('')}</select></div>
+        <label><input type="checkbox" name="confirmed" required> The police have checked this report, and the family agrees to show it publicly.</label>
+        <div class="btn-row"><button type="submit" class="btn btn-danger">${person ? 'Save changes' : 'Show on home page now'}</button></div>
+      </form>`);
+    document.getElementById('mpForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(['name', 'age', 'gender', 'description', 'last_seen', 'seen_at', 'contact'].map((k) => [k, String(fd.get(k) || '')]));
+      Object.assign(body, { hours: Number(fd.get('hours')), confirmed: fd.get('confirmed') === 'on', version: p.version });
+      const button = e.target.querySelector('[type="submit"]');
+      const file = document.getElementById('mp_photo').files[0];
+      button.disabled = true;
+      try {
+        if (file) body.photo = await readImageCompressed(file, 720);
+        else if (fd.get('remove_photo')) body.photo = '';
+      } catch (err) {
+        ctx.toast(err.message, 'warn');
+        button.disabled = false;
+        return;
+      }
+      const saved = await saveToDatabase('missing person alert', () => apiRequest(`/api/admin/missing${person ? `/${p.id}` : ''}`, { method: person ? 'PUT' : 'POST', body }));
+      button.disabled = false;
+      if (saved) ctx.closeModal();
+      else if (person) p.version = db.missing.find((x) => x.id === p.id)?.version ?? p.version;
+    });
+  }
+
   /* ---------------- RENDER DASHBOARD ---------------- */
   async function draw() {
     if (!session) return renderLogin();
@@ -928,6 +970,7 @@ export async function renderAdmin(container, ctx) {
       facilities: hasPermission(session, 'facilities'),
       places: hasPermission(session, 'places'),
       announcements: hasPermission(session, 'announcements'),
+      missing: hasPermission(session, 'announcements'),
       shuttles: hasPermission(session, 'shuttles'),
       traffic_emg: hasPermission(session, 'newyear') || hasPermission(session, 'emergency'),
       guides: hasPermission(session, 'guides') || hasPermission(session, 'facilities'),
@@ -1162,6 +1205,22 @@ export async function renderAdmin(container, ctx) {
           }).join('')}
         </div>
       `;
+    }
+
+    /* TAB: MISSING PERSONS (database) */
+    else if (activeTab === 'missing' && perms.missing) {
+      body = `
+        ${db.error ? `<div class="notice notice-danger">Could not load from the database: ${escapeHtml(db.error)}</div>` : ''}
+        <div class="notice notice-info">Alerts show at the top of the home page for every visitor. When the person is found, press <strong>Found, remove</strong>: the name, details and photo are deleted.</div>
+        <div class="btn-row" style="margin-bottom:12px"><button class="btn btn-danger btn-sm" id="addMissingBtn">+ New Missing Person Alert</button></div>
+        <div class="card-grid">${db.missing.map((p) => `
+          <div>${missingHtml([p], 'en')}
+            <p style="font-size:13px;margin:8px 0">Removed automatically: ${escapeHtml(formatIstTimestamp(p.expires_at))}</p>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" data-found-mp="${p.id}">Found, remove</button>
+              <button class="btn btn-outline btn-sm" data-edit-mp="${p.id}">Edit</button>
+              <button class="btn btn-outline btn-sm" data-del-mp="${p.id}">Remove (mistake)</button>
+            </div></div>`).join('') || '<p>No alerts are shown now.</p>'}</div>`;
     }
 
     /* TAB: SHUTTLES & GREEN CORRIDORS */
@@ -1540,6 +1599,7 @@ export async function renderAdmin(container, ctx) {
 
         <div class="tabs">
           ${perms.parking ? `<button class="tab-btn ${activeTab === 'parking' ? 'active' : ''}" data-atab="parking">Parking &amp; Slots (${db.parking.length})</button>` : ''}
+          ${perms.missing ? `<button class="tab-btn ${activeTab === 'missing' ? 'active' : ''}" data-atab="missing">Missing Persons (${db.missing.length})</button>` : ''}
           ${perms.facilities ? `<button class="tab-btn ${activeTab === 'facilities' ? 'active' : ''}" data-atab="facilities">Facilities &amp; Lactation (${ctx.data.facilities.length})</button>` : ''}
           ${perms.places ? `<button class="tab-btn ${activeTab === 'places' ? 'active' : ''}" data-atab="places">Locations (${ctx.data.places.length})</button>` : ''}
           ${perms.announcements ? `<button class="tab-btn ${activeTab === 'announcements' ? 'active' : ''}" data-atab="announcements">Banners (${ctx.data.announcements.length})</button>` : ''}
@@ -1569,7 +1629,7 @@ export async function renderAdmin(container, ctx) {
     container.querySelectorAll('[data-atab]').forEach((b) =>
       b.addEventListener('click', async () => {
         activeTab = b.dataset.atab;
-        if (activeTab === 'parking' || activeTab === 'audit') await loadDatabase();
+        if (['parking', 'missing', 'audit'].includes(activeTab)) await loadDatabase();
         draw();
       })
     );
@@ -1579,6 +1639,17 @@ export async function renderAdmin(container, ctx) {
     container.querySelectorAll('[data-gsub]').forEach((b) =>
       b.addEventListener('click', () => { guideSubTab = b.dataset.gsub; draw(); })
     );
+
+    /* --- Missing persons --- */
+    container.querySelector('#addMissingBtn')?.addEventListener('click', () => openMissingEditor());
+    container.querySelectorAll('[data-edit-mp]').forEach((b) =>
+      b.addEventListener('click', () => openMissingEditor(db.missing.find((p) => p.id === b.dataset.editMp))));
+    container.querySelectorAll('[data-found-mp],[data-del-mp]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const id = b.dataset.foundMp || b.dataset.delMp;
+        if (!confirm('Remove this alert from the website and delete its details and photo?')) return;
+        saveToDatabase('missing person alert removed', () => apiRequest(`/api/admin/missing/${id}?reason=${b.dataset.foundMp ? 'found' : 'removed'}`, { method: 'DELETE' }));
+      }));
 
     /* --- Parking & Slot Meter Controls --- */
     container.querySelector('#addParkingBtn')?.addEventListener('click', () => openParkingEditor(null));

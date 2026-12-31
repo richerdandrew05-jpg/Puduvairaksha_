@@ -12,9 +12,10 @@ Every answer is JSON with `ok`. Errors add `code` and `error`. All answers are `
 | Method and path | Purpose | Who |
 |---|---|---|
 | GET `/api/health` | Worker and database status | Public |
-| GET `/api/parking` | Visible lots, two-wheeler streets, last update time | Public |
+| GET `/api/parking` | Visible lots, two-wheeler streets, missing person alerts, last update time | Public |
 | GET `/api/parking/:id` | One visible lot | Public |
 | GET `/api/photos/:id` | An uploaded photo | Public |
+| GET `/api/photos/missing-:id` | Photo of a missing person, only while the alert is shown. Never cached | Public |
 | POST `/api/admin/login`, `/api/admin/logout` | Start and end a session | Admins |
 | GET `/api/admin/session` | Who is signed in (401 when nobody) | Admins |
 | GET `/api/admin/parking` | All lots, including disabled, with `version` | Parking permission |
@@ -22,6 +23,7 @@ Every answer is JSON with `ok`. Errors add `code` and `error`. All answers are `
 | PUT `/api/admin/parking/:id` | Edit a lot. Send the `version` you loaded. Fields you leave out are kept | Parking permission |
 | DELETE `/api/admin/parking/:id?version=N` | Delete a lot | Primary Administrator |
 | PUT `/api/admin/two-wheeler-streets` | Replace the street list | Parking permission |
+| GET, POST `/api/admin/missing`, PUT, DELETE `/api/admin/missing/:id` | Missing person alerts. Deleting one removes its details and photo | Announcements permission |
 | GET `/api/admin/audit` | Change history (own entries only, except the Primary Administrator) | Admins |
 | GET, POST `/api/admin/users`, PUT `/api/admin/users/:username` | Accounts in the Users & Access tab | Primary Administrator |
 

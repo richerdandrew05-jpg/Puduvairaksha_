@@ -1,6 +1,7 @@
 /* Parking records in D1. Each save writes one lot and its history entry in one transaction. */
 import { ApiError, json } from './http.js';
 import { auditStatement } from './auth.js';
+import { listSql, publicAlerts } from './missing.js';
 import { LOT_ID, checkComplete, validateLot } from './validate.js';
 
 const parse = (row) => JSON.parse(row.data_json);
@@ -13,18 +14,19 @@ function isPublic(lot) {
 }
 
 async function readAll(env) {
-  const [lots, streets] = await env.DB.batch([
+  const [lots, streets, missing] = await env.DB.batch([
     env.DB.prepare('SELECT id, data_json, updated_at, version, updated_by FROM parking_lots'),
     env.DB.prepare("SELECT data_json, updated_at, version FROM site_data WHERE key = 'two_wheeler_streets'"),
+    env.DB.prepare(listSql),
   ]);
   const byLot = (a, b) => a.lot_no - b.lot_no;
   const latest = [...lots.results, ...streets.results].map((r) => new Date(r.updated_at).toISOString()).sort().at(-1) || null;
-  return { rows: lots.results, streets: streets.results[0], latest, byLot };
+  return { rows: lots.results, streets: streets.results[0], missing: missing.results, latest, byLot };
 }
 
 export async function listPublic(env) {
-  const { rows, streets, latest, byLot } = await readAll(env);
-  return { ok: true, parking: rows.map(parse).filter(isPublic).sort(byLot), two_wheeler_streets: streets ? parse(streets) : [], updated_at: latest };
+  const { rows, streets, missing, latest, byLot } = await readAll(env);
+  return { ok: true, parking: rows.map(parse).filter(isPublic).sort(byLot), two_wheeler_streets: streets ? parse(streets) : [], missing_persons: publicAlerts(missing), updated_at: latest };
 }
 
 export async function listAdmin(env) {
