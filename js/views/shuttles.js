@@ -2,6 +2,7 @@
 import { escapeHtml } from '../api.js';
 import { mountSmartMap, haversineKm } from '../map.js';
 import { formatIstTimestamp } from '../store.js';
+import { liveBuses } from '../live-buses.js';
 
 function isJsonFeedUrl(url = '') {
   const s = String(url || '').trim().toLowerCase();
@@ -52,6 +53,8 @@ export async function renderShuttles(container, ctx) {
   let userPos = null;
   let liveFeedPoints = {};
   let pollTimer = null;
+  let busBoard = null;
+  let lastMap = null;
 
   async function refreshLiveFeeds() {
     const updates = await Promise.all(
@@ -167,6 +170,7 @@ export async function renderShuttles(container, ctx) {
             <h3 style="margin:0">Live Shuttle GPS Tracker</h3>
             <button type="button" class="btn btn-outline btn-sm" id="refreshShuttleGpsBtn">Refresh Live GPS</button>
           </div>
+          <div id="liveBusBox" hidden></div>
           ${liveStatuses.length || anyExternalLink ? `
             <div style="display:grid;gap:8px">
               ${liveStatuses.map(({ route, live, nearestStop }) => `
@@ -191,7 +195,7 @@ export async function renderShuttles(container, ctx) {
               `).join('')}
             </div>
           ` : `
-            <p style="margin:0;font-size:13.5px;color:var(--ink-soft)">No shuttle bus is currently sharing a live GPS position. Tap <strong>Locate Me &amp; Nearest Stop</strong> above to find your closest stop.</p>
+            <p id="noLiveBus" style="margin:0;font-size:13.5px;color:var(--ink-soft)">No shuttle bus is currently sharing a live GPS position. Tap <strong>Locate Me &amp; Nearest Stop</strong> above to find your closest stop.</p>
           `}
         </section>
 
@@ -316,21 +320,27 @@ export async function renderShuttles(container, ctx) {
       );
     });
     container.querySelector('#refreshShuttleGpsBtn')?.addEventListener('click', async () => {
-      await refreshLiveFeeds();
+      await Promise.all([refreshLiveFeeds(), busBoard?.refresh()]);
       ctx.toast('Checked live shuttle GPS status.', 'info');
       draw();
     });
 
-    await mountSmartMap(container.querySelector('#shuttleMapBox'), {
+    const mounted = await mountSmartMap(container.querySelector('#shuttleMapBox'), {
       center: userPos ? [userPos.lat, userPos.lon] : [11.9328, 79.8290],
       zoom: 13,
       markers: mapMarkers,
       routes: mapRoutes,
     });
+    lastMap = mounted.map;
+    busBoard?.attach(lastMap);
   }
 
   await refreshLiveFeeds();
   await draw();
+  // After the page is on screen, so a slow bus service never delays it.
+  busBoard = liveBuses(container, routes);
+  busBoard.attach(lastMap);
+  busBoard.refresh();
   if (routes.some((r) => isJsonFeedUrl(r.live_gps_url))) {
     pollTimer = setInterval(async () => {
       if (!container.isConnected) return clearInterval(pollTimer);

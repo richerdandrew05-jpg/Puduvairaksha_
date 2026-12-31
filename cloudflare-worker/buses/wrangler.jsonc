@@ -1,0 +1,13 @@
+{
+  // Live shuttle bus positions. Deployed separately from the website and from the parking API.
+  "name": "puduvairaksha-buses",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": false,
+  // More specific than the parking API's /api/*, so only this address comes here.
+  "routes": [{ "pattern": "puduvairaksha.in/api/buses", "zone_name": "puduvairaksha.in" }],
+  // Secret, set in Cloudflare and never here: SENDER_KEY
+  "vars": { "ENDS_AT": "2027-01-01T09:00:00+05:30" },
+  "durable_objects": { "bindings": [{ "name": "BOARD", "class_name": "BusBoard" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BusBoard"] }]
+}

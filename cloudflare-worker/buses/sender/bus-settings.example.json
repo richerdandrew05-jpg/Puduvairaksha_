@@ -1,0 +1,8 @@
+{
+  "source_url": "https://example.invalid/live?vehicle_number=",
+  "site_url": "https://puduvairaksha.in/api/buses",
+  "key": "same value as SENDER_KEY",
+  "every_seconds": 60,
+  "ends_at": "2027-01-01T09:00:00+05:30",
+  "vehicles": ["VEHICLE-1", "VEHICLE-2"]
+}
