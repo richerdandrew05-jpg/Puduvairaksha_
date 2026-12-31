@@ -42,10 +42,14 @@ const STATUS = {
   filling_up: ['badge-warn', 'Filling up'], limited: ['badge-warn', 'Filling up'],
   full: ['badge-danger', 'Full'], closed: ['badge-navy', 'Closed'],
 };
+function isToday(iso) {
+  const day = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  return day(iso) === day(Date.now());
+}
 function parkingStatusBadge(pk) {
   const st = STATUS[pk.availability_status];
   if (!st) return '';
-  const at = new Date(pk.last_updated).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+  const at = new Date(pk.last_updated).toLocaleString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata', ...(isToday(pk.last_updated) ? {} : { day: 'numeric', month: 'short' }) });
   return `<span class="badge ${pk.is_stale ? 'badge-muted' : st[0]}">${st[1]}, ${pk.is_stale ? 'old update from' : 'updated'} ${escapeHtml(at)}</span>`;
 }
 
@@ -61,8 +65,8 @@ function lotPicture(pk) {
 export async function renderMaps(container, ctx, params) {
   const places = (ctx.data.places || []).filter(isItemPublicVisible);
   const facilities = (ctx.data.facilities || []).filter(isItemPublicVisible);
-  const parking = (ctx.data.parking || []).filter(isItemPublicVisible);
-  const two_wheeler_streets = ctx.data.two_wheeler_streets || [];
+  let parking = (ctx.data.parking || []).filter(isItemPublicVisible);
+  let two_wheeler_streets = ctx.data.two_wheeler_streets || [];
   const activeLayers = new Set(['parking', 'emergency']);
   let routesData = null;
   let routeMode = 'walking';
@@ -82,6 +86,11 @@ export async function renderMaps(container, ctx, params) {
       }
       toIdx = PRESET_POINTS.findIndex((p) => p.name === customLabel);
     }
+  }
+
+  function lotRange() {
+    const numbers = parking.map((pk) => Number(pk.lot_no) || 0);
+    return parking.length > 1 ? `P${Math.min(...numbers)} to P${Math.max(...numbers)}` : 'P1, P2…';
   }
 
   function buildMarkers() {
@@ -107,10 +116,11 @@ export async function renderMaps(container, ctx, params) {
     return list;
   }
 
-  async function render() {
+  /* The lot list on its own, so a live update leaves the map and route planner untouched. */
+  function lotsHtml() {
     const parked = getParked();
     const aggSlots = getAggregateParkingStats(parking);
-    const focusPt = PRESET_POINTS[toIdx] || PRESET_POINTS[0];
+    const known = aggSlots.total > 0;
     let sortedParking = parking.map((pk) => ({
       ...pk,
       distKm: userPos ? haversineKm(userPos, { lat: pk.lat, lon: pk.lon }) : null,
@@ -121,24 +131,11 @@ export async function renderMaps(container, ctx, params) {
     if (userPos) sortedParking.sort((a, b) => a.distKm - b.distKm);
     else sortedParking = sortParkingBySpace(sortedParking);
 
-    container.innerHTML = `
-      <div class="page-wrap">
-        <div class="page-header">
-          <div>
-            <h1>10 parking lots</h1>
-            <p>Park outside White Town, then ride the shuttle or walk in. The lot number (P1 to P10) is the same on this page, the map and the QR.</p>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-gold" id="findNearestBtn">${icon('pin', 20)} Nearest to me</button>
-            <a class="btn btn-primary" href="#/shuttles">${icon('bus', 20)} Shuttle routes</a>
-          </div>
-        </div>
-
-        <section class="lots">
+    return `
           <div class="slot-overall-meter slot-overall-light" role="group" aria-label="Total parking availability">
             <div class="slot-overall-labels">
-              <span><strong>All Lots Summary:</strong> ${aggSlots.pctAvailable}% available · ${aggSlots.pctOccupied}% occupied (Heavy · Cars · 2W)</span>
-              <span class="slot-meter-pct" style="background:${aggSlots.color}">${aggSlots.pctAvailable}% Free</span>
+              <span><strong>All Lots Summary:</strong> ${known ? `${aggSlots.pctAvailable}% available · ${aggSlots.pctOccupied}% occupied` : 'Availability not confirmed right now'} (Heavy · Cars · 2W)</span>
+              <span class="slot-meter-pct" style="background:${aggSlots.color}">${known ? `${aggSlots.pctAvailable}% Free` : '—'}</span>
             </div>
             <div class="slot-meter-track slot-track-lg" role="progressbar" aria-valuenow="${aggSlots.pctAvailable}" aria-valuemin="0" aria-valuemax="100">
               <div class="slot-meter-fill" style="width:${aggSlots.pctAvailable}%;background:${aggSlots.color}"></div>
@@ -172,11 +169,75 @@ export async function renderMaps(container, ctx, params) {
           </div>
           <p class="credits">Maps © OpenStreetMap contributors. Landmark photos: ${[...new Map(parking.filter((p) => p.photo_credit).map((p) => [p.photo_credit, p])).values()].map((p) => `<a href="${escapeHtml(p.photo_source)}" target="_blank" rel="noopener">${escapeHtml(p.photo_credit)}</a>`).join('; ')}.
 </p>
-        </section>
+    `;
+  }
+
+  function bindLots() {
+    container.querySelectorAll('[data-vf]').forEach((b) =>
+      b.addEventListener('click', () => { vehicleFilter = b.dataset.vf; render(); })
+    );
+    container.querySelectorAll('[data-lot-qr]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const pk = parking.find((x) => String(x.id) === b.dataset.lotQr);
+        if (!pk) return;
+        const mapUrl = qrUrl(pk);
+        const walkUrl = directionsUrl(pk, 'walking');
+        const svg = renderQRSvg(mapUrl, { fg: '#0D2C4D' });
+        ctx.openModal(`P${pk.lot_no}`, pk.name, `
+          <div style="text-align:center">
+            <div class="qr-svg-wrap">${svg}</div>
+            <p style="font-size:13px">Scan with another phone to open verified driving entrance directions to this lot.<br>${vehicleChips(pk.vehicle_types)}</p>
+            <div class="btn-row" style="justify-content:center">
+              <button class="btn btn-primary btn-sm" id="dlLotQrPng" data-web-only>Download picture</button>
+              <a class="btn btn-secondary btn-sm" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener">Drive Directions</a>
+              <a class="btn btn-outline btn-sm" href="${escapeHtml(walkUrl)}" target="_blank" rel="noopener">Walk Directions</a>
+            </div>
+          </div>
+        `);
+        const dl = document.getElementById('dlLotQrPng');
+        if (dl) dl.addEventListener('click', () => downloadQRPng(mapUrl, `${pk.name.replace(/[^a-z0-9]+/gi, '_')}_QR.png`, { token: pk.name, label: 'Scan for Parking Directions · Puduvai Raksha' }));
+      })
+    );
+
+    container.querySelectorAll('[data-park-here]').forEach((b) =>
+      b.addEventListener('click', () => {
+        setParked(parking.find((x) => String(x.id) === b.dataset.parkHere));
+        ctx.toast(t('park_saved', ctx.lang), 'ok');
+        container.querySelectorAll('[data-park-here]').forEach((o) => o.classList.toggle('is-parked', o === b));
+      })
+    );
+    container.querySelectorAll('[data-zoom-lot]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const pk = parking.find((x) => String(x.id) === b.dataset.zoomLot);
+        ctx.openModal(`P${pk.lot_no}`, pk.name, `<div class="lot-zoom">${pk.photo_url ? `<figure><img src="${escapeHtml(pk.photo_url)}" alt="${escapeHtml(pk.photo_caption)}"><figcaption>${escapeHtml(pk.photo_caption)}</figcaption></figure>` : ''}
+          <figure><img src="${escapeHtml(pk.map_url)}" alt="Map"><figcaption>${escapeHtml(pk.how_to_find || '')}. ${T('gate_board')}.</figcaption></figure></div>
+          ${pk.charges || pk.timings ? `<p>${pk.charges ? `<strong>Charges:</strong> ${escapeHtml(pk.charges)}<br>` : ''}${pk.timings ? `<strong>Hours:</strong> ${escapeHtml(pk.timings)}` : ''}</p>` : ''}
+          <a class="btn btn-primary" href="${directionsUrl(pk)}" target="_blank" rel="noopener">${icon('pin', 18)} ${T('directions')}</a>`);
+      })
+    );
+  }
+
+  async function render() {
+    const focusPt = PRESET_POINTS[toIdx] || PRESET_POINTS[0];
+
+    container.innerHTML = `
+      <div class="page-wrap">
+        <div class="page-header">
+          <div>
+            <h1>${parking.length} parking lot${parking.length === 1 ? '' : 's'}</h1>
+            <p>Park outside White Town, then ride the shuttle or walk in. The lot number (${lotRange()}) is the same on this page, the map and the QR.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-gold" id="findNearestBtn">${icon('pin', 20)} Nearest to me</button>
+            <a class="btn btn-primary" href="#/shuttles">${icon('bus', 20)} Shuttle routes</a>
+          </div>
+        </div>
+
+        <section class="lots">${lotsHtml()}</section>
 
         <!-- 15 Two-Wheeler Street Parking Lanes -->
         <section class="card" style="margin-bottom:20px;border-left:6px solid var(--teal)">
-          <h3>Two-wheeler parking on 15 streets</h3>
+          <h3>Two-wheeler parking on ${two_wheeler_streets.length} streets</h3>
           <p>Between <strong>Mission Street</strong> and <strong>Ambour Salai</strong>. Park on the <strong>southern side only</strong>, then walk to Beach Road.</p>
           <div style="display:flex;flex-wrap:wrap;gap:7px">
             ${two_wheeler_streets.map((st, i) => `<span class="badge badge-teal">${i + 1}. ${escapeHtml(st)}</span>`).join('')}
@@ -186,7 +247,7 @@ export async function renderMaps(container, ctx, params) {
         <!-- Interactive Map & Routes -->
         <div class="card" style="margin-bottom:16px">
           <div class="chip-row" style="margin-top:0">
-            <button class="chip ${activeLayers.has('parking') ? 'active' : ''}" data-layer="parking">10 Parking Lots</button>
+            <button class="chip ${activeLayers.has('parking') ? 'active' : ''}" data-layer="parking">${parking.length} Parking Lots</button>
             <button class="chip ${activeLayers.has('emergency') ? 'active' : ''}" data-layer="emergency">Police / Hospitals / Help</button>
             <button class="chip ${activeLayers.has('essentials') ? 'active' : ''}" data-layer="essentials">Toilets / Lactation / Water / Pharmacy</button>
             <button class="chip ${activeLayers.has('places') ? 'active' : ''}" data-layer="places">Attractions</button>
@@ -265,47 +326,7 @@ export async function renderMaps(container, ctx, params) {
       );
     });
 
-    container.querySelectorAll('[data-vf]').forEach((b) =>
-      b.addEventListener('click', () => { vehicleFilter = b.dataset.vf; render(); })
-    );
-    container.querySelectorAll('[data-lot-qr]').forEach((b) =>
-      b.addEventListener('click', () => {
-        const pk = parking.find((x) => String(x.id) === b.dataset.lotQr);
-        if (!pk) return;
-        const mapUrl = qrUrl(pk);
-        const walkUrl = directionsUrl(pk, 'walking');
-        const svg = renderQRSvg(mapUrl, { fg: '#0D2C4D' });
-        ctx.openModal(`P${pk.lot_no}`, pk.name, `
-          <div style="text-align:center">
-            <div class="qr-svg-wrap">${svg}</div>
-            <p style="font-size:13px">Scan with another phone to open verified driving entrance directions to this lot.<br>${vehicleChips(pk.vehicle_types)}</p>
-            <div class="btn-row" style="justify-content:center">
-              <button class="btn btn-primary btn-sm" id="dlLotQrPng" data-web-only>Download picture</button>
-              <a class="btn btn-secondary btn-sm" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener">Drive Directions</a>
-              <a class="btn btn-outline btn-sm" href="${escapeHtml(walkUrl)}" target="_blank" rel="noopener">Walk Directions</a>
-            </div>
-          </div>
-        `);
-        const dl = document.getElementById('dlLotQrPng');
-        if (dl) dl.addEventListener('click', () => downloadQRPng(mapUrl, `${pk.name.replace(/[^a-z0-9]+/gi, '_')}_QR.png`, { token: pk.name, label: 'Scan for Parking Directions · Puduvai Raksha' }));
-      })
-    );
-
-    container.querySelectorAll('[data-park-here]').forEach((b) =>
-      b.addEventListener('click', () => {
-        setParked(parking.find((x) => String(x.id) === b.dataset.parkHere));
-        ctx.toast(t('park_saved', ctx.lang), 'ok');
-        container.querySelectorAll('[data-park-here]').forEach((o) => o.classList.toggle('is-parked', o === b));
-      })
-    );
-    container.querySelectorAll('[data-zoom-lot]').forEach((b) =>
-      b.addEventListener('click', () => {
-        const pk = parking.find((x) => String(x.id) === b.dataset.zoomLot);
-        ctx.openModal(`P${pk.lot_no}`, pk.name, `<div class="lot-zoom">${pk.photo_url ? `<figure><img src="${escapeHtml(pk.photo_url)}" alt="${escapeHtml(pk.photo_caption)}"><figcaption>${escapeHtml(pk.photo_caption)}</figcaption></figure>` : ''}
-          <figure><img src="${escapeHtml(pk.map_url)}" alt="Map"><figcaption>${escapeHtml(pk.how_to_find || '')}. ${T('gate_board')}.</figcaption></figure></div>
-          <a class="btn btn-primary" href="${directionsUrl(pk)}" target="_blank" rel="noopener">${icon('pin', 18)} ${T('directions')}</a>`);
-      })
-    );
+    bindLots();
     container.querySelectorAll('[data-layer]').forEach((btn) =>
       btn.addEventListener('click', () => {
         const l = btn.dataset.layer;
@@ -327,5 +348,19 @@ export async function renderMaps(container, ctx, params) {
     });
   }
 
+  /* What the map, headings and street list show. Space counts are left out on purpose. */
+  const placesShown = () => JSON.stringify([two_wheeler_streets, parking.map((pk) => [pk.id, pk.lot_no, pk.name, pk.lat, pk.lon, pk.capacity_note])]);
+
+  ctx.onParkingChange(() => {
+    const before = placesShown();
+    parking = (ctx.data.parking || []).filter(isItemPublicVisible);
+    two_wheeler_streets = ctx.data.two_wheeler_streets || [];
+    if (placesShown() !== before) {
+      render();
+      return;
+    }
+    container.querySelector('.lots').innerHTML = lotsHtml();
+    bindLots();
+  });
   await render();
 }

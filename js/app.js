@@ -10,7 +10,7 @@ import { renderFacilities } from './views/facilities.js';
 import { renderSafety } from './views/safety.js';
 import { renderNewYear } from './views/newyear.js';
 import { renderAdmin } from './views/admin.js';
-import { formatIstTimestamp, isCacheStale, loadMergedData, onLiveBroadcast } from './store.js';
+import { applyParking, formatIstTimestamp, isItemPublicVisible, loadMergedData, loadParking, onLiveBroadcast } from './store.js';
 
 // Resolve routes relative to the deployment root. This supports both the
 // GitHub Pages project URL (/Puduvai_Raksha/) and a custom domain (/).
@@ -303,7 +303,7 @@ function openAmi() {
     </div>
     <div class="btn-row" style="margin:12px 0">
       <a class="btn btn-danger btn-sm" href="tel:112" data-modal-link>☎ Call 112</a>
-      <a class="btn btn-navy btn-sm" href="#/maps" data-modal-link>10 parking lots</a>
+      <a class="btn btn-navy btn-sm" href="#/maps" data-modal-link>${(appData.parking || []).filter(isItemPublicVisible).length || 'All'} parking lots</a>
       <a class="btn btn-primary btn-sm" href="#/shuttles" data-modal-link>Shuttles</a>
       <a class="btn btn-crimson btn-sm" href="#/dos-donts" data-modal-link>Do's &amp; Don'ts</a>
       <a class="btn btn-secondary btn-sm" href="#/facilities" data-modal-link>Facilities</a>
@@ -321,23 +321,44 @@ function openAmi() {
 }
 
 async function refreshData() {
-  appData = await loadMergedData(appData);
+  // Updated in place: the open page keeps using this same object.
+  Object.assign(appData, await loadMergedData(appData));
+  lastParkingCheck = Date.now();
   updateSyncBanner();
+}
+
+/* Live parking: re-read while a parking page is open and visible, and when the visitor comes back to it. */
+const PARKING_REFRESH_MS = 30 * 1000;
+const PARKING_PAGES = ['/maps', '/facilities'];
+let lastParkingCheck = 0;
+let onParkingChange = null;
+let currentVisit = 0;
+
+async function refreshParking() {
+  lastParkingCheck = Date.now();
+  const changed = applyParking(appData, await loadParking());
+  updateSyncBanner();
+  if (changed && onParkingChange) onParkingChange();
+}
+function refreshParkingIfDue(minAgeMs) {
+  const path = appRoutePath().replace(/(.)\/$/, '$1');
+  if (document.visibilityState === 'visible' && PARKING_PAGES.includes(path) && Date.now() - lastParkingCheck >= minAgeMs) refreshParking();
 }
 
 function updateSyncBanner() {
   const bar = document.getElementById('liveSyncBar');
   if (!bar) return;
-  const meta = appData._meta || {};
-  const ts = formatIstTimestamp(meta.last_published_at || meta.last_synced_at);
-  const stale = !navigator.onLine && isCacheStale();
-  bar.classList.toggle('stale', stale);
-  if (stale) {
-    bar.innerHTML = `<strong>Offline Cached Data:</strong> Last updated ${escapeHtml(ts)}. Information may be outdated — reconnect to sync latest advisories.`;
-  } else if (!navigator.onLine) {
-    bar.innerHTML = `<strong>Offline Mode:</strong> Showing cached data (Updated ${escapeHtml(ts)}). Will auto-sync when online.`;
+  const info = appData._parking;
+  if (!info) return;
+  const live = info.source === 'live';
+  bar.classList.toggle('stale', !live);
+  const offline = navigator.onLine ? '' : 'Offline. ';
+  if (live) {
+    bar.innerHTML = `<strong>Live Information:</strong> Updated ${escapeHtml(formatIstTimestamp(info.updated_at))}`;
+  } else if (info.source === 'last_known') {
+    bar.innerHTML = `<strong>${offline}Parking is not live:</strong> Showing the last known spaces from ${escapeHtml(formatIstTimestamp(info.fetched_at))}. They may have changed.`;
   } else {
-    bar.innerHTML = `<strong>Live Information:</strong> Updated ${escapeHtml(ts)}`;
+    bar.innerHTML = `<strong>${offline}Parking spaces not confirmed:</strong> Lot locations are shown, but live space counts are not available right now.`;
   }
 }
 
@@ -412,6 +433,10 @@ async function route() {
   const path = appRoutePath().replace(/(.)\/$/, '$1');
   const params = new URLSearchParams(window.location.search);
 
+  // A page that finishes loading after the visitor has moved on must not receive updates.
+  const visit = ++currentVisit;
+  onParkingChange = null;
+
   const ctx = {
     data: appData,
     lang: getLang(),
@@ -436,6 +461,8 @@ async function route() {
     closeModal,
     toast,
     refreshData,
+    refreshParking,
+    onParkingChange: (update) => { if (visit === currentVisit) onParkingChange = update; },
   };
 
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -467,6 +494,7 @@ async function route() {
     renderHome(mainEl, ctx);
   }
   polishDom();
+  refreshParkingIfDue(10 * 1000);
   // Home already uses the reviewed local dictionary. Translate all other views
   // (including Admin, Facilities, Parking, Shuttles, Traffic, Do's & Don'ts, Safety)
   // at runtime, including dynamic content inserted after filters/tab changes.
@@ -518,6 +546,8 @@ onLiveBroadcast(() => {
 setInterval(() => {
   if (navigator.onLine) refreshData();
 }, 15 * 60 * 1000);
+setInterval(() => refreshParkingIfDue(PARKING_REFRESH_MS - 1000), PARKING_REFRESH_MS);
+document.addEventListener('visibilitychange', () => refreshParkingIfDue(5 * 1000));
 
 (async function init() {
   upgradeOldUrl();

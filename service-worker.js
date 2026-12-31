@@ -1,5 +1,5 @@
 /* Puduvai Raksha — Offline-First Service Worker  */
-const SHELL_CACHE = 'raksha-shell-v18';
+const SHELL_CACHE = 'raksha-shell-v19';
 const DATA_CACHE = 'raksha-data-v1';
 const TILE_CACHE = 'raksha-tiles-v1';
 const MAX_TILES = 120;
@@ -162,6 +162,9 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+
+  // Live parking data and admin requests always go to the server, never through a saved copy.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
 
   if (url.hostname.includes('tile.openstreetmap.org')) {
     event.respondWith(

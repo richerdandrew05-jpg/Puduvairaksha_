@@ -1,19 +1,20 @@
 /* Puduvai Raksha — Full-Control Administrator Dashboard & Access Management */
-import { escapeHtml } from '../api.js';
+import { apiAsset, apiRequest, escapeHtml } from '../api.js';
 import {
   ROLES,
   authenticate,
-  changeUserPassword,
   getAuditLog,
-  getSession,
+  getServerAudit,
   getUsers,
   hasPermission,
   inviteUser,
+  loadSession,
   logout,
   recordAudit,
   updateUserAccess,
 } from '../auth.js';
 import {
+  announceUpdate,
   clearLocalLiveState,
   formatIstTimestamp,
   getAggregateParkingStats,
@@ -174,7 +175,7 @@ function attachImageUploader({ fileId, urlInput, previewId, removeBtnId, toastFn
 
 export async function renderAdmin(container, ctx) {
   ensureArrays(ctx.data);
-  let session = getSession();
+  let session = await loadSession();
   let activeTab = 'parking';
   let trafficSubTab = 'arrangements';
   let guideSubTab = 'dos';
@@ -182,6 +183,52 @@ export async function renderAdmin(container, ctx) {
   let facTypeFilter = 'all';
   let placeSearch = '';
   let placeCatFilter = 'all';
+
+  /* Parking as stored in the database, including disabled lots. Loaded from the API, never from this browser. */
+  const db = { parking: [], streets: [], streetsVersion: 0, error: '' };
+  let serverAudit = [];
+  let saving = false;
+
+  async function loadDatabase() {
+    if (!session) return;
+    try {
+      if (hasPermission(session, 'parking')) {
+        const res = await apiRequest('/api/admin/parking');
+        db.parking = res.parking.map((pk) => ({ ...pk, photo_url: apiAsset(pk.photo_url), map_url: apiAsset(pk.map_url) }));
+        db.streets = res.two_wheeler_streets;
+        db.streetsVersion = res.two_wheeler_streets_version;
+      }
+      serverAudit = await getServerAudit();
+      db.error = '';
+    } catch (err) {
+      db.error = err.message;
+      if (err.status === 401) session = await loadSession();
+    }
+  }
+
+  /* Runs one or more database changes. The screen shows new values only after the database confirms them. */
+  async function saveToDatabase(label, change) {
+    if (saving) {
+      ctx.toast('Please wait: the previous change is still being saved.', 'warn');
+      return false;
+    }
+    saving = true;
+    let problem = '';
+    try {
+      await change();
+    } catch (err) {
+      problem = err.status === 409 || err.status === 401 ? err.message : `Not saved: ${err.message}`;
+    }
+    await loadDatabase();
+    saving = false;
+    await draw();
+    ctx.toast(problem || `Saved and live for all visitors: ${label}`, problem ? 'warn' : 'ok');
+    ctx.refreshParking().then(announceUpdate);
+    return !problem;
+  }
+
+  const putLot = (pk, changes) => apiRequest(`/api/admin/parking/${encodeURIComponent(pk.id)}`, { method: 'PUT', body: { ...pk, ...changes } });
+  const putStreets = (streets) => apiRequest('/api/admin/two-wheeler-streets', { method: 'PUT', body: { two_wheeler_streets: streets, version: db.streetsVersion } });
 
   function saveAndPublish(section, itemName, action, details) {
     try {
@@ -236,6 +283,8 @@ export async function renderAdmin(container, ctx) {
         return;
       }
       session = res.session;
+      activeTab = hasPermission(session, 'parking') ? 'parking' : 'audit';
+      await loadDatabase();
       ctx.toast(`Welcome, ${session.name}`, 'ok');
       draw();
     });
@@ -244,7 +293,7 @@ export async function renderAdmin(container, ctx) {
   /* ---------------- PARKING EDITOR ---------------- */
   function openParkingEditor(pk = null) {
     const isNew = !pk;
-    const maxLot = ctx.data.parking.reduce((m, x) => Math.max(m, Number(x.lot_no) || 0), 0);
+    const maxLot = db.parking.reduce((m, x) => Math.max(m, Number(x.lot_no) || 0), 0);
     const item = pk ? { ...pk } : {
       id: Date.now(),
       lot_no: maxLot + 1,
@@ -319,6 +368,10 @@ export async function renderAdmin(container, ctx) {
           </div>
         </div>
 
+        <div class="form-row-2">
+          <div class="field"><label>Parking Charges</label><input name="charges" value="${escapeHtml(item.charges || '')}" placeholder="e.g. Free, or ₹50 per car"></div>
+          <div class="field"><label>Operating Hours</label><input name="timings" value="${escapeHtml(item.timings || '')}" placeholder="e.g. 31 Dec morning – 1 Jan"></div>
+        </div>
         <div class="field"><label>How to Find / Access Notes</label><input name="how_to_find" value="${escapeHtml(item.how_to_find || '')}"></div>
         <div class="field"><label>Capacity / Shuttle Note</label><input name="capacity_note" value="${escapeHtml(item.capacity_note || '')}"></div>
 
@@ -366,7 +419,7 @@ export async function renderAdmin(container, ctx) {
       toastFn: ctx.toast,
     });
 
-    document.getElementById('pkEditForm').addEventListener('submit', (e) => {
+    document.getElementById('pkEditForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
       const capHeavy = Math.max(0, Math.round(Number(fd.get('capacity_heavy')) || 0));
@@ -395,6 +448,8 @@ export async function renderAdmin(container, ctx) {
         availability_status: selAvail,
         status: String(fd.get('status')),
         disabled: String(fd.get('status')) === 'disabled',
+        charges: String(fd.get('charges')).trim(),
+        timings: String(fd.get('timings')).trim(),
         how_to_find: String(fd.get('how_to_find')).trim(),
         capacity_note: String(fd.get('capacity_note')).trim(),
         photo_url: String(fd.get('photo_url')).trim(),
@@ -403,24 +458,22 @@ export async function renderAdmin(container, ctx) {
         qr_url: String(fd.get('qr_url')).trim(),
         data_source: String(fd.get('data_source')).trim(),
         last_verified: new Date().toISOString().slice(0, 10),
-        last_updated: new Date().toISOString(),
-        expires_at: String(fd.get('expires_at')).trim() || undefined,
+        expires_at: String(fd.get('expires_at')).trim(),
       };
       if (selAvail === 'auto') updated.availability_status = syncStatusFromSlots({ ...updated, availability_status: 'open' });
       updated.driving_url = `https://www.google.com/maps/dir/?api=1&destination=${updated.entrance_lat},${updated.entrance_lon}&travelmode=driving`;
       updated.walking_url = `https://www.google.com/maps/dir/?api=1&destination=${updated.lat},${updated.lon}&travelmode=walking`;
       if (!updated.qr_url) updated.qr_url = updated.driving_url;
 
-      if (isNew) {
-        ctx.data.parking.push(updated);
-        saveAndPublish('parking', updated.name, 'add', `P${updated.lot_no} · ${updated.available_slots}/${updated.total_slots} slots`);
-      } else {
-        const idx = ctx.data.parking.findIndex((x) => x.id === item.id);
-        if (idx >= 0) ctx.data.parking[idx] = updated;
-        saveAndPublish('parking', updated.name, 'edit_relocate', `${updated.available_slots}/${updated.total_slots} slots · ${updated.availability_status}`);
-      }
-      ctx.closeModal();
-      draw();
+      const button = e.target.querySelector('[type="submit"]');
+      button.disabled = true;
+      const saved = await saveToDatabase(updated.name, () => (isNew
+        ? apiRequest('/api/admin/parking', { method: 'POST', body: updated })
+        : putLot(item, updated)));
+      button.disabled = false;
+      // On failure the form stays open, so nothing typed is lost.
+      if (saved) ctx.closeModal();
+      else if (!isNew) item.version = db.parking.find((x) => x.id === item.id)?.version ?? item.version;
     });
   }
 
@@ -864,10 +917,14 @@ export async function renderAdmin(container, ctx) {
       activeTab = firstAllowed || 'audit';
     }
 
-    const users = perms.users ? await getUsers() : [];
-    const audit = getAuditLog();
+    let users = [];
+    if (perms.users && activeTab === 'users') {
+      try { users = await getUsers(); } catch (err) { ctx.toast(err.message, 'warn'); }
+    }
+    const audit = [...serverAudit, ...getAuditLog()].sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
+    const canDeleteLots = session.role === 'primary_admin';
     const syncCfg = getSyncConfig();
-    const aggSlots = getAggregateParkingStats(ctx.data.parking);
+    const aggSlots = getAggregateParkingStats(db.parking);
     const lactationCount = ctx.data.facilities.filter((f) => f.type === 'lactation').length;
 
     let body = '';
@@ -875,6 +932,7 @@ export async function renderAdmin(container, ctx) {
     /* TAB: PARKING & SLOTS */
     if (activeTab === 'parking' && perms.parking) {
       body = `
+        ${db.error ? `<div class="notice notice-danger">Parking could not be loaded from the database: ${escapeHtml(db.error)} <button class="btn btn-outline btn-sm" id="reloadParkingBtn">Try again</button></div>` : ''}
         <div class="slot-overall-meter slot-overall-light">
           <div class="slot-overall-labels">
             <span><strong>Overall Parking Space:</strong> ${aggSlots.pctAvailable}% free · ${aggSlots.pctOccupied}% occupied across ${aggSlots.totalLots} active lots</span>
@@ -891,7 +949,7 @@ export async function renderAdmin(container, ctx) {
         </div>
 
         <div class="card-grid">
-          ${ctx.data.parking.map((pk) => {
+          ${db.parking.map((pk) => {
             const st = statusBadgeMeta(pk.disabled ? 'disabled' : pk.status);
             const s = getParkingSlotStats(pk);
             return `
@@ -923,7 +981,7 @@ export async function renderAdmin(container, ctx) {
                   <button class="btn btn-primary btn-sm" data-edit-pk="${pk.id}">Edit / Photo / QR</button>
                   <button class="btn btn-secondary btn-sm" data-qr-pk="${pk.id}">QR</button>
                   <button class="btn btn-outline btn-sm" data-toggle-pk="${pk.id}">${pk.disabled ? 'Restore' : 'Disable'}</button>
-                  <button class="btn btn-danger btn-sm" data-del-pk="${pk.id}">Delete</button>
+                  ${canDeleteLots ? `<button class="btn btn-danger btn-sm" data-del-pk="${pk.id}">Delete</button>` : ''}
                 </div>
               </article>
             `;
@@ -931,9 +989,9 @@ export async function renderAdmin(container, ctx) {
         </div>
 
         <section class="card" style="margin-top:20px">
-          <h3>Two-Wheeler Parking Streets (${ctx.data.two_wheeler_streets.length})</h3>
+          <h3>Two-Wheeler Parking Streets (${db.streets.length})</h3>
           <div style="display:grid;gap:6px;margin-bottom:10px">
-            ${ctx.data.two_wheeler_streets.map((st, idx) => `
+            ${db.streets.map((st, idx) => `
               <div class="notice" style="margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px">
                 <span><strong>${idx + 1}.</strong> ${escapeHtml(st)}</span>
                 <button class="btn btn-danger btn-sm" data-del-2w="${idx}">Delete</button>
@@ -1388,8 +1446,8 @@ export async function renderAdmin(container, ctx) {
                       <button class="btn btn-outline btn-sm" data-u-status="${escapeHtml(u.username)}:active">Grant</button>
                       <button class="btn btn-outline btn-sm" data-u-status="${escapeHtml(u.username)}:restricted">Restrict</button>
                       <button class="btn btn-danger btn-sm" data-u-status="${escapeHtml(u.username)}:revoked">Revoke</button>
-                    ` : '<span class="badge badge-ok">Primary</span>'}
-                    <button class="btn btn-secondary btn-sm" data-u-pass="${escapeHtml(u.username)}">Reset Passcode</button>
+                      <button class="btn btn-secondary btn-sm" data-u-pass="${escapeHtml(u.username)}">Reset Passcode</button>
+                    ` : '<span class="badge badge-ok">Primary</span><small>Passcode is set in Cloudflare</small>'}
                   </div>
                 </div>
               `).join('')}
@@ -1407,7 +1465,7 @@ export async function renderAdmin(container, ctx) {
                   <option value="viewer_restricted">Restricted Operator (Read-Only)</option>
                 </select>
               </div>
-              <div class="field"><label>Temporary Passcode</label><input name="password" type="password" required minlength="6"></div>
+              <div class="field"><label>Temporary Passcode</label><input name="password" type="password" required minlength="10"></div>
               <button class="btn btn-primary" type="submit">Invite &amp; Grant Access</button>
             </form>
           </section>
@@ -1454,7 +1512,7 @@ export async function renderAdmin(container, ctx) {
         </div>
 
         <div class="tabs">
-          ${perms.parking ? `<button class="tab-btn ${activeTab === 'parking' ? 'active' : ''}" data-atab="parking">Parking &amp; Slots (${ctx.data.parking.length})</button>` : ''}
+          ${perms.parking ? `<button class="tab-btn ${activeTab === 'parking' ? 'active' : ''}" data-atab="parking">Parking &amp; Slots (${db.parking.length})</button>` : ''}
           ${perms.facilities ? `<button class="tab-btn ${activeTab === 'facilities' ? 'active' : ''}" data-atab="facilities">Facilities &amp; Lactation (${ctx.data.facilities.length})</button>` : ''}
           ${perms.places ? `<button class="tab-btn ${activeTab === 'places' ? 'active' : ''}" data-atab="places">Locations (${ctx.data.places.length})</button>` : ''}
           ${perms.announcements ? `<button class="tab-btn ${activeTab === 'announcements' ? 'active' : ''}" data-atab="announcements">Banners (${ctx.data.announcements.length})</button>` : ''}
@@ -1470,14 +1528,23 @@ export async function renderAdmin(container, ctx) {
     `;
 
     /* --- Bind Global Controls --- */
-    container.querySelector('#admLogoutBtn').addEventListener('click', () => {
-      logout();
+    container.querySelector('#admLogoutBtn').addEventListener('click', async () => {
+      try {
+        await logout();
+      } catch (err) {
+        ctx.toast(`Not signed out: ${err.message}`, 'warn');
+        return;
+      }
       session = null;
       ctx.toast('Signed out.', 'info');
       draw();
     });
     container.querySelectorAll('[data-atab]').forEach((b) =>
-      b.addEventListener('click', () => { activeTab = b.dataset.atab; draw(); })
+      b.addEventListener('click', async () => {
+        activeTab = b.dataset.atab;
+        if (activeTab === 'parking' || activeTab === 'audit') await loadDatabase();
+        draw();
+      })
     );
     container.querySelectorAll('[data-tsub]').forEach((b) =>
       b.addEventListener('click', () => { trafficSubTab = b.dataset.tsub; draw(); })
@@ -1488,77 +1555,65 @@ export async function renderAdmin(container, ctx) {
 
     /* --- Parking & Slot Meter Controls --- */
     container.querySelector('#addParkingBtn')?.addEventListener('click', () => openParkingEditor(null));
+    container.querySelector('#reloadParkingBtn')?.addEventListener('click', async () => { await loadDatabase(); draw(); });
     container.querySelector('#resetAllSlotsOpenBtn')?.addEventListener('click', () => {
       if (!confirm('Reset all parking lots to 100% available (open)?')) return;
-      ctx.data.parking.forEach((pk) => {
-        if (pk.total_slots > 0) pk.available_slots = pk.total_slots;
-        pk.availability_status = 'open';
-        pk.last_updated = new Date().toISOString();
+      saveToDatabase('All lots marked open (100% free)', async () => {
+        const failed = [];
+        for (const pk of db.parking) {
+          const changes = { availability_status: 'open', ...(pk.total_slots > 0 ? { available_slots: pk.total_slots } : {}) };
+          try { await putLot(pk, changes); } catch (err) { failed.push(`P${pk.lot_no} (${err.message})`); }
+        }
+        if (failed.length) throw new Error(`${db.parking.length - failed.length} of ${db.parking.length} lots were updated. Not updated: ${failed.join('; ')}`);
       });
-      saveAndPublish('parking', 'All Parking Lots', 'slots_reset', 'All lots marked open (100% free)');
-      draw();
     });
+    /* Quick controls: work out the new values, save them, then redraw from the database. */
+    const quickUpdate = (id, work) => {
+      const pk = db.parking.find((x) => String(x.id) === id);
+      if (!pk) return;
+      const total = Math.max(0, Number(pk.total_slots) || 0) || 100;
+      const next = { ...pk, total_slots: total };
+      const label = work(next, total);
+      saveToDatabase(`${pk.name}, ${label}`, () => putLot(pk, next));
+    };
     container.querySelectorAll('[data-slot-delta]').forEach((b) =>
       b.addEventListener('click', () => {
         const [id, deltaStr] = b.dataset.slotDelta.split(':');
-        const pk = ctx.data.parking.find((x) => String(x.id) === id);
-        if (!pk) return;
-        const total = Math.max(0, Number(pk.total_slots) || 0) || 100;
-        pk.total_slots = total;
-        const curPct = getParkingSlotStats(pk).pctAvailable;
-        const nextPct = Math.max(0, Math.min(100, curPct + Number(deltaStr)));
-        pk.available_slots = Math.round((nextPct / 100) * total);
-        if (pk.availability_status === 'closed') pk.availability_status = 'open';
-        pk.availability_status = syncStatusFromSlots(pk);
-        pk.last_updated = new Date().toISOString();
-        saveAndPublish('parking', pk.name, 'space_update', `${nextPct}% space free`);
-        draw();
+        quickUpdate(id, (next, total) => {
+          const nextPct = Math.max(0, Math.min(100, getParkingSlotStats(next).pctAvailable + Number(deltaStr)));
+          next.available_slots = Math.round((nextPct / 100) * total);
+          next.availability_status = syncStatusFromSlots({ ...next, availability_status: 'open' });
+          return `${nextPct}% space free`;
+        });
       })
     );
     container.querySelectorAll('[data-slot-save]').forEach((b) =>
       b.addEventListener('click', () => {
         const id = b.dataset.slotSave;
-        const pk = ctx.data.parking.find((x) => String(x.id) === id);
-        if (!pk) return;
-        const total = Math.max(0, Number(pk.total_slots) || 0) || 100;
-        pk.total_slots = total;
-        const pct = Math.max(0, Math.min(100, Math.round(Number(container.querySelector(`[data-slot-pct-inp="${id}"]`).value) || 0)));
-        pk.available_slots = Math.round((pct / 100) * total);
-        pk.availability_status = syncStatusFromSlots({ ...pk, availability_status: 'open' });
-        pk.last_updated = new Date().toISOString();
-        saveAndPublish('parking', pk.name, 'space_update', `${pct}% space free`);
-        draw();
+        quickUpdate(id, (next, total) => {
+          const pct = Math.max(0, Math.min(100, Math.round(Number(container.querySelector(`[data-slot-pct-inp="${id}"]`).value) || 0)));
+          next.available_slots = Math.round((pct / 100) * total);
+          next.availability_status = syncStatusFromSlots({ ...next, availability_status: 'open' });
+          return `${pct}% space free`;
+        });
       })
     );
     container.querySelectorAll('[data-slot-preset]').forEach((b) =>
       b.addEventListener('click', () => {
         const [id, preset] = b.dataset.slotPreset.split(':');
-        const pk = ctx.data.parking.find((x) => String(x.id) === id);
-        if (!pk) return;
-        const total = Math.max(0, Number(pk.total_slots) || 0) || 100;
-        pk.total_slots = total;
-        if (preset === 'full') {
-          pk.available_slots = 0;
-          pk.availability_status = 'full';
-        } else if (preset === 'open') {
-          pk.available_slots = total;
-          pk.availability_status = 'open';
-        } else if (preset === 'closed') {
-          pk.available_slots = 0;
-          pk.availability_status = 'closed';
-        }
-        const pct = preset === 'open' ? 100 : 0;
-        pk.last_updated = new Date().toISOString();
-        saveAndPublish('parking', pk.name, 'space_preset', `${preset.toUpperCase()} (${pct}% free)`);
-        draw();
+        quickUpdate(id, (next, total) => {
+          next.available_slots = preset === 'open' ? total : 0;
+          next.availability_status = preset;
+          return `${preset.toUpperCase()} (${preset === 'open' ? 100 : 0}% free)`;
+        });
       })
     );
     container.querySelectorAll('[data-edit-pk]').forEach((b) =>
-      b.addEventListener('click', () => openParkingEditor(ctx.data.parking.find((x) => String(x.id) === b.dataset.editPk)))
+      b.addEventListener('click', () => openParkingEditor(db.parking.find((x) => String(x.id) === b.dataset.editPk)))
     );
     container.querySelectorAll('[data-qr-pk]').forEach((b) =>
       b.addEventListener('click', () => {
-        const pk = ctx.data.parking.find((x) => String(x.id) === b.dataset.qrPk);
+        const pk = db.parking.find((x) => String(x.id) === b.dataset.qrPk);
         if (!pk) return;
         const url = qrUrl(pk);
         ctx.openModal(`QR VERIFICATION · P${pk.lot_no}`, pk.name, `
@@ -1572,38 +1627,30 @@ export async function renderAdmin(container, ctx) {
     );
     container.querySelectorAll('[data-toggle-pk]').forEach((b) =>
       b.addEventListener('click', () => {
-        const pk = ctx.data.parking.find((x) => String(x.id) === b.dataset.togglePk);
+        const pk = db.parking.find((x) => String(x.id) === b.dataset.togglePk);
         if (!pk) return;
-        pk.disabled = !pk.disabled;
-        pk.status = pk.disabled ? 'disabled' : 'confirmed_operational';
-        saveAndPublish('parking', pk.name, pk.disabled ? 'disable' : 'restore', `Lot P${pk.lot_no}`);
-        draw();
+        const disabled = !pk.disabled;
+        saveToDatabase(`${pk.name}, ${disabled ? 'disabled' : 'restored'}`, () => putLot(pk, { disabled, status: disabled ? 'disabled' : 'confirmed_operational' }));
       })
     );
     container.querySelectorAll('[data-del-pk]').forEach((b) =>
       b.addEventListener('click', () => {
-        const idx = ctx.data.parking.findIndex((x) => String(x.id) === b.dataset.delPk);
-        if (idx === -1) return;
-        if (!confirm(`Delete parking lot "${ctx.data.parking[idx].name}"?`)) return;
-        const [removed] = ctx.data.parking.splice(idx, 1);
-        saveAndPublish('parking', removed.name, 'delete', `Removed Lot P${removed.lot_no}`);
-        draw();
+        const pk = db.parking.find((x) => String(x.id) === b.dataset.delPk);
+        if (!pk) return;
+        if (!confirm(`Delete parking lot "${pk.name}"?`)) return;
+        saveToDatabase(`${pk.name}, deleted`, () => apiRequest(`/api/admin/parking/${encodeURIComponent(pk.id)}?version=${pk.version}`, { method: 'DELETE' }));
       })
     );
     container.querySelector('#add2wForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const val = String(new FormData(e.target).get('street')).trim();
       if (!val) return;
-      ctx.data.two_wheeler_streets.push(val);
-      saveAndPublish('parking', val, 'add_2w_street', 'Added two-wheeler street');
-      draw();
+      saveToDatabase(`${val}, two-wheeler street added`, () => putStreets([...db.streets, val]));
     });
     container.querySelectorAll('[data-del-2w]').forEach((b) =>
       b.addEventListener('click', () => {
         const idx = Number(b.dataset.del2w);
-        const [rem] = ctx.data.two_wheeler_streets.splice(idx, 1);
-        if (rem) saveAndPublish('parking', rem, 'delete_2w_street', '');
-        draw();
+        saveToDatabase(`${db.streets[idx]}, two-wheeler street removed`, () => putStreets(db.streets.filter((_, i) => i !== idx)));
       })
     );
 
@@ -1947,9 +1994,10 @@ export async function renderAdmin(container, ctx) {
         const parsed = JSON.parse(await f.text());
         if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON feed.');
         const feedKeys = [
-          'facilities', 'parking', 'announcements', 'shuttle_routes', 'new_year_info',
+          // Parking is not imported: an old backup would replace the live counts in the database.
+          'facilities', 'announcements', 'shuttle_routes', 'new_year_info',
           'traffic_diversions', 'road_blockings', 'pass_entry_points', 'emergency_contacts',
-          'places', 'two_wheeler_streets', 'green_corridors', 'vehicle_passes',
+          'places', 'green_corridors', 'vehicle_passes',
           'church_arrangements', 'pending_confirmations', 'dos_list', 'donts_list',
           'flag_risks', 'what_if_guide',
         ];
@@ -1969,6 +2017,7 @@ export async function renderAdmin(container, ctx) {
     });
     container.querySelector('#exportLiveJsonBtn')?.addEventListener('click', () => {
       const payload = publishLocalLiveState(ctx.data, session.username);
+      if (hasPermission(session, 'parking')) Object.assign(payload, { parking: db.parking, two_wheeler_streets: db.streets });
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2012,7 +2061,7 @@ export async function renderAdmin(container, ctx) {
       e.preventDefault();
       const fd = new FormData(e.target);
       try {
-        await inviteUser(session, {
+        await inviteUser({
           username: fd.get('username'),
           name: fd.get('name'),
           role: fd.get('role'),
@@ -2028,7 +2077,7 @@ export async function renderAdmin(container, ctx) {
       b.addEventListener('click', async () => {
         const [uname, st] = b.dataset.uStatus.split(':');
         try {
-          await updateUserAccess(session, uname, { status: st });
+          await updateUserAccess(uname, { status: st });
           ctx.toast(`Updated ${uname} → ${st}`, 'ok');
           draw();
         } catch (err) {
@@ -2039,10 +2088,10 @@ export async function renderAdmin(container, ctx) {
     container.querySelectorAll('[data-u-pass]').forEach((b) =>
       b.addEventListener('click', async () => {
         const uname = b.dataset.uPass;
-        const np = prompt(`Enter new passcode for ${uname} (min 6 chars):`);
+        const np = prompt(`Enter new passcode for ${uname} (min 10 chars):`);
         if (!np) return;
         try {
-          await changeUserPassword(session, uname, np);
+          await updateUserAccess(uname, { password: np });
           ctx.toast(`Passcode updated for ${uname}`, 'ok');
         } catch (err) {
           ctx.toast(err.message, 'warn');
@@ -2051,5 +2100,6 @@ export async function renderAdmin(container, ctx) {
     );
   }
 
+  await loadDatabase();
   await draw();
 }
