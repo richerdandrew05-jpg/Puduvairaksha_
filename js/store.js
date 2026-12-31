@@ -115,10 +115,12 @@ async function requestParking() {
   liveParking = {
     parking: res.parking.map(withPhotoAddresses),
     two_wheeler_streets: res.two_wheeler_streets || [],
+    missing_persons: res.missing_persons || [],
     updated_at: res.updated_at,
     fetched_at: new Date().toISOString(),
   };
-  try { localStorage.setItem(LAST_KNOWN_KEY, JSON.stringify(liveParking)); } catch { /* storage full or blocked */ }
+  // Details of a missing person are never kept on a visitor's device.
+  try { localStorage.setItem(LAST_KNOWN_KEY, JSON.stringify({ ...liveParking, missing_persons: [] })); } catch { /* storage full or blocked */ }
   return { ...liveParking, source: 'live' };
 }
 
@@ -231,11 +233,12 @@ let parkingUpdatedAt = null;
 
 /* Puts a parking result into the site data. Returns true when something visible changed. */
 export function applyParking(data, result) {
-  const { parking, two_wheeler_streets, ...info } = result;
-  const seen = (d) => JSON.stringify([d.parking, d.two_wheeler_streets, d._parking?.source]);
+  const { parking, two_wheeler_streets, missing_persons, ...info } = result;
+  const seen = (d) => JSON.stringify([d.parking, d.two_wheeler_streets, d.missing_persons, d._parking?.source]);
   const before = seen(data);
   parkingUpdatedAt = info.updated_at || null;
-  Object.assign(data, { parking, two_wheeler_streets, _parking: info });
+  // Without a live answer nobody knows whether the person was found, so no alert is shown.
+  Object.assign(data, { parking, two_wheeler_streets, missing_persons: info.source === 'live' ? missing_persons || [] : [], _parking: info });
   return seen(data) !== before;
 }
 

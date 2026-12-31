@@ -197,6 +197,18 @@ button, input, select, textarea { font-family: inherit; }
 .ann-card.alert { background: var(--crimson-soft); color: var(--crimson-dark); border-color: #EFAAC6; }
 .ann-card strong { display: block; }
 
+/* ---- Missing person alerts ---- */
+.missing-list { display: grid; gap: 12px; margin-bottom: 16px; }
+.missing-card { background: #fff; border: 3px solid var(--danger); border-radius: 16px; overflow: hidden; }
+.missing-card h2 { margin: 0; padding: 8px 14px; background: var(--danger); color: #fff; font: 700 21px/1.25 var(--display); }
+.missing-in { display: flex; gap: 14px; padding: 13px 14px; align-items: flex-start; }
+.missing-in img { width: 128px; height: 160px; object-fit: cover; border-radius: 11px; background: #E9EFF4; flex-shrink: 0; }
+.missing-in > div { min-width: 0; overflow-wrap: anywhere; }
+.missing-in p { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: var(--ink); }
+.missing-in .missing-time { color: var(--ink-soft); font-size: 13px; }
+.missing-name { font: 700 22px/1.2 var(--display); color: var(--navy); }
+.missing-card > .btn { display: flex; margin: 0 14px 14px; text-align: center; white-space: normal; }
+
 /* ---- Language Picker Grid ---- */
 .pick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 12px; }
 @media (max-width: 380px) { .pick-grid { grid-template-columns: 1fr; } }

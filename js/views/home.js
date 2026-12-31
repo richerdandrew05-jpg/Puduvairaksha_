@@ -3,6 +3,7 @@ import { escapeHtml } from '../api.js';
 import { t, pickLocalized } from '../i18n.js';
 import { icon } from '../icons.js';
 import { getParked, setParked, directionsUrl } from '../parked.js';
+import { missingHtml } from '../missing.js';
 import { isItemPublicVisible } from '../store.js';
 
 const CLOSES = Date.parse('2026-12-31T14:00:00+05:30');
@@ -55,6 +56,7 @@ export function renderHome(container, ctx) {
       </a>` : ''}
 
     <div class="home-body">
+      <div id="missingBox">${missingHtml(data.missing_persons, lang)}</div>
       ${parkedLot ? `
         <section class="parked">
           <span class="lot-no">P${parkedLot.lot_no}</span>
@@ -91,6 +93,12 @@ export function renderHome(container, ctx) {
     el.innerHTML = [[d, 'days'], [h, 'hours'], [m, 'mins']].map(([n, k]) => `<span><b>${n}</b>${T(k)}</span>`).join('');
   };
   if (now < CLOSES) { tick(); timer = setInterval(tick, 20000); }
+
+  ctx.onParkingChange(() => {
+    const html = missingHtml(data.missing_persons, lang);
+    const box = container.querySelector('#missingBox');
+    if (box && box.dataset.shown !== html) { box.innerHTML = html; box.dataset.shown = html; }
+  });
 
   const stage = container.querySelector('#amiStage');
   stage.addEventListener('click', () => {

@@ -325,6 +325,8 @@ async function refreshData() {
 /* Live parking: re-read while a parking page is open and visible, and when the visitor comes back to it. */
 const PARKING_REFRESH_MS = 30 * 1000;
 const PARKING_PAGES = ['/maps', '/facilities'];
+// The home page asks less often: it only needs this for missing person alerts.
+const HOME_REFRESH_MS = 2 * 60 * 1000;
 let lastParkingCheck = 0;
 let onParkingChange = null;
 let currentVisit = 0;
@@ -337,7 +339,9 @@ async function refreshParking() {
 }
 function refreshParkingIfDue(minAgeMs) {
   const path = appRoutePath().replace(/(.)\/$/, '$1');
-  if (document.visibilityState === 'visible' && PARKING_PAGES.includes(path) && Date.now() - lastParkingCheck >= minAgeMs) refreshParking();
+  const home = path === '/';
+  if (document.visibilityState !== 'visible' || !(home || PARKING_PAGES.includes(path))) return;
+  if (Date.now() - lastParkingCheck >= (home ? Math.max(minAgeMs, HOME_REFRESH_MS - 1000) : minAgeMs)) refreshParking();
 }
 
 function updateSyncBanner() {
