@@ -410,7 +410,7 @@ async function route() {
     data: appData,
     lang: getLang(),
     canInstall: !isStandalone(),
-    installLabel: isIOS() && !installPrompt ? 'Install (iPhone)' : t('install_app', getLang()),
+    installLabel: t('install_app', getLang()),
     triggerInstall: async () => {
       if (installPrompt) {
         installPrompt.prompt();
