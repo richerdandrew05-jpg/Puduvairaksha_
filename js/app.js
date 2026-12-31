@@ -60,24 +60,18 @@ function isStandalone() {
   return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 }
 function isIOS() {
-  return /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !window.MSStream;
+  const nav = window.navigator;
+  // An iPad introduces itself as a Mac, but a Mac has no touch screen.
+  return (/iphone|ipad|ipod/i.test(nav.userAgent) && !window.MSStream) || (/Macintosh/.test(nav.userAgent) && nav.maxTouchPoints > 1);
 }
 
-function openIosInstallGuide() {
-  openModal('INSTALL APP', 'Install Puduvai Raksha on iPhone', `
-    <p style="font-size:14px;color:var(--ink-soft);margin-top:0">
-      Follow these simple steps to install Puduvai Raksha:
-    </p>
-    <ol style="padding-left:20px;font-size:14px;color:var(--navy);display:grid;gap:12px;margin:10px 0 14px">
-      <li>Make sure this website is open in <strong>Safari</strong>.</li>
-      <li>Tap the <strong>Share</strong> icon.</li>
-      <li>Select <strong>Add to Home Screen</strong>.</li>
-      <li>Tap <strong>Add</strong> in the top-right corner.</li>
-    </ol>
-    <div class="notice notice-info" style="margin:0">
-      Puduvai Raksha will appear on your iPhone Home Screen.
-    </div>
-  `);
+async function openIosInstallGuide() {
+  try {
+    const guide = await import('./ios-install.js');
+    guide.openIosInstallGuide({ lang: getLang(), kicker: t('install_app', getLang()), openModal });
+  } catch {
+    toast('Could not open the install steps. Check your connection and try again.', 'warn');
+  }
 }
 
 function openBrowserInstallGuide() {
