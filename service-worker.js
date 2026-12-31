@@ -1,5 +1,5 @@
 /* Puduvai Raksha — Offline-First Service Worker  */
-const SHELL_CACHE = 'raksha-shell-v19';
+const SHELL_CACHE = 'raksha-shell-v20';
 const DATA_CACHE = 'raksha-data-v1';
 const TILE_CACHE = 'raksha-tiles-v1';
 const MAX_TILES = 120;
@@ -19,6 +19,7 @@ const SHELL_FILES = [
   './assets/icons/icon-maskable-512.png',
   './assets/logos/police.png',
   './assets/logos/rru.png',
+  './assets/map-offline.json',
   './assets/map-puducherry.jpg',
   './assets/parking/landmark-botanical-garden.jpg',
   './assets/parking/landmark-clock-tower.jpg',
@@ -48,6 +49,7 @@ const SHELL_FILES = [
   './js/translate.js',
   './js/icons.js',
   './js/map.js',
+  './js/offline-map.js',
   './js/parked.js',
   './js/qrcode.js',
   './js/views/admin.js',
