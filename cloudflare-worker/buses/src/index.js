@@ -12,12 +12,12 @@ const reply = (data, status = 200, headers = {}) => new Response(JSON.stringify(
   headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers },
 });
 
-// Cloudflare holds only the key's SHA-256. The key itself stays on the sender's computer.
+// Cloudflare holds only the SHA-256 of each key, separated by commas. The keys stay on the sender's computer.
 async function rightKey(given, sha256) {
   if (!sha256) return false;
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(given));
   const hex = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  return hex === sha256;
+  return sha256.split(',').includes(hex);
 }
 
 /* Keeps only usable positions, with only the fields that visitors may see. */
@@ -47,12 +47,13 @@ export default {
     const board = () => env.BOARD.get(env.BOARD.idFromName('shuttles'));
 
     if (request.method === 'POST') {
-      const key = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
-      if (!(await rightKey(key, env.SENDER_KEY_SHA256))) return reply({ ok: false, error: 'Wrong key.' }, 401);
-      if (ended) return reply({ ok: false, error: 'Bus tracking has ended.' }, 410);
       const text = await request.text();
       let body;
       try { body = text.length > 20000 ? null : JSON.parse(text); } catch { body = null; }
+      // A sender that runs in a browser tab cannot set the header, so it puts the key in the body.
+      const key = (request.headers.get('Authorization') || '').replace(/^Bearer /, '') || String(body?.key || '');
+      if (!(await rightKey(key, env.SENDER_KEY_SHA256))) return reply({ ok: false, error: 'Wrong key.' }, 401);
+      if (ended) return reply({ ok: false, error: 'Bus tracking has ended.' }, 410);
       if (!Array.isArray(body?.buses)) return reply({ ok: false, error: 'Send a list of buses.' }, 400);
       const buses = cleanBuses(body.buses, now);
       await board().save(buses);
