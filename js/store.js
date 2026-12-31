@@ -133,30 +133,73 @@ export async function loadParking() {
   return (await askForParking()) || savedParking();
 }
 
-/* Used only while the API gives no answer, for example when Cloudflare's daily limit is used up:
- * data/parking-backup.json is a plain website file that the team updates through GitHub.
- * It is shown only when it is newer than what this device already knows, and is labelled as not live. */
+/* Used only while the API gives no answer, for example when Cloudflare's daily limit is used up.
+ * The team then updates a Google Sheet published as CSV (its address is "sheet_csv" in
+ * data/parking-backup.json) or the lots in that file itself, through GitHub. For each lot the newest
+ * update wins, and the page says that it is not live. */
 async function savedParking() {
   const known = lastKnownParking();
   if (known.source === 'live') return known;
+  const updates = await readBackup();
+  const times = [];
+  const parking = known.parking.map((pk) => {
+    const at = (time) => Date.parse(time) || 0;
+    const newest = updates.filter((u) => u.lot === `P${pk.lot_no}`).sort((x, y) => at(y.time) - at(x.time))[0];
+    if (!newest || at(newest.time) <= at(pk.last_updated)) return pk;
+    times.push(newest.time);
+    const lot = { ...pk, ...newest.fields, unconfirmed: false, is_stale: false, last_updated: newest.time };
+    if (!lot.availability_status) lot.availability_status = statusFromSpaces(lot);
+    return lot;
+  });
+  if (!times.length) return known;
+  const latest = times.sort((x, y) => Date.parse(x) - Date.parse(y)).at(-1);
+  return { ...known, parking, updated_at: latest, fetched_at: latest, source: 'backup' };
+}
+
+function statusFromSpaces(lot) {
+  if (Number(lot.available_slots) <= 0) return 'full';
+  return lot.available_slots / lot.total_slots <= 0.45 ? 'filling_up' : 'open';
+}
+
+/* Never throws: a file or sheet that cannot be read is skipped. */
+async function readBackup() {
+  let file;
   try {
     const res = await fetch('./data/parking-backup.json', { cache: 'no-cache' });
-    const backup = res.ok ? await res.json() : null;
-    const time = Date.parse(backup?.updated_at);
-    if (Number.isNaN(time) || time <= (Date.parse(known.updated_at) || 0)) return known;
-    return {
-      ...known,
-      parking: known.parking.map((pk) => {
-        const lot = backup.lots?.[`P${pk.lot_no}`];
-        return lot ? { ...pk, ...lot, unconfirmed: false, is_stale: false, last_updated: backup.updated_at } : pk;
-      }),
-      updated_at: backup.updated_at,
-      fetched_at: backup.updated_at,
-      source: 'backup',
-    };
-  } catch {
-    return known;
+    file = res.ok ? await res.json() : null;
+  } catch { file = null; }
+  const updates = Object.entries(file?.lots || {}).map(([lot, fields]) => ({ lot, fields, time: file.updated_at }));
+  if (String(file?.sheet_csv).startsWith('https://docs.google.com/spreadsheets/')) {
+    try {
+      const tooSlow = new Promise((_, fail) => setTimeout(() => fail(new Error('slow')), 6000));
+      const res = await Promise.race([fetch(file.sheet_csv, { cache: 'no-store' }), tooSlow]);
+      if (res.ok) updates.push(...readSheet(await res.text()));
+    } catch { /* the sheet is unreachable */ }
   }
+  // A time in the future is a typing mistake.
+  return updates.filter((u) => Date.parse(u.time) < Date.now() + 10 * 60 * 1000);
+}
+
+/* Columns: Lot, Parking name, Total spaces, Free spaces, Status, Last updated (2026-12-31 23:30, India time). */
+function readSheet(csv) {
+  const rows = csv.split(/\r?\n/).map((line) => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => (m[1] ?? m[2]).trim()));
+  const number = (text) => (/^\d[\d,]*$/.test(text || '') ? Number(text.replaceAll(',', '')) : NaN);
+  return rows.flatMap(([lot, , totalText, freeText, statusText, timeText]) => {
+    const total = number(totalText);
+    const free = number(freeText);
+    const time = /^(\d{4}-\d\d-\d\d)[ T](\d{1,2}):(\d\d)/.exec(timeText || '');
+    if (!/^P\d+$/i.test(lot) || !(total > 0) || Number.isNaN(free) || !time) return [];
+    const status = (statusText || '').toLowerCase().replace(' ', '_');
+    return [{
+      lot: lot.toUpperCase(),
+      time: `${time[1]}T${time[2].padStart(2, '0')}:${time[3]}:00+05:30`,
+      fields: {
+        total_slots: total,
+        available_slots: status === 'full' ? 0 : Math.min(free, total),
+        availability_status: ['open', 'filling_up', 'full', 'closed'].includes(status) ? status : '',
+      },
+    }];
+  });
 }
 
 function lastKnownParking() {

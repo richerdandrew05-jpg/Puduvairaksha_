@@ -1,4 +1,5 @@
 {
+  "sheet_csv": "",
   "updated_at": null,
   "lots": {
     "P1": { "available_slots": 2000, "total_slots": 2000, "availability_status": "open" },
