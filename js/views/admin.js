@@ -962,7 +962,7 @@ export async function renderAdmin(container, ctx) {
                 ${pk.photo_url ? `<img class="fac-card-img" style="height:110px" src="${escapeHtml(pk.photo_url)}" alt="${escapeHtml(pk.name)}">` : ''}
                 <h3 style="margin:4px 0">${escapeHtml(pk.name)}</h3>
                 <p style="font-size:12.5px;margin:0 0 8px">${escapeHtml(pk.lat)}, ${escapeHtml(pk.lon)} · ${escapeHtml(pk.zone || '')}</p>
-                ${renderSlotMeterHtml(pk, { compact: true })}
+                ${renderSlotMeterHtml(pk, { compact: true, ownTime: true })}
 
                 <div class="admin-slot-bar" aria-label="Quick space percentage update for P${escapeHtml(pk.lot_no)}">
                   <button class="btn btn-outline btn-xs" data-slot-delta="${pk.id}:-10">-10%</button>

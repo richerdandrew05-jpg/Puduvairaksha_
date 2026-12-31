@@ -225,11 +225,15 @@ function lastKnownParking() {
   };
 }
 
+// Newest change to any lot. Visitors see this one time on every lot.
+let parkingUpdatedAt = null;
+
 /* Puts a parking result into the site data. Returns true when something visible changed. */
 export function applyParking(data, result) {
   const { parking, two_wheeler_streets, ...info } = result;
   const seen = (d) => JSON.stringify([d.parking, d.two_wheeler_streets, d._parking?.source]);
   const before = seen(data);
+  parkingUpdatedAt = info.updated_at || null;
   Object.assign(data, { parking, two_wheeler_streets, _parking: info });
   return seen(data) !== before;
 }
@@ -444,7 +448,9 @@ export function sortParkingBySpace(parkingList = []) {
   });
 }
 
-export function renderSlotMeterHtml(pk, { compact = false } = {}) {
+/* ownTime: show when this lot itself was saved (admin portal) */
+export function renderSlotMeterHtml(pk, { compact = false, ownTime = false } = {}) {
+  const updated = (!ownTime && parkingUpdatedAt) || pk?.last_updated;
   const s = getParkingSlotStats(pk);
   if (!s.hasCapacity) {
     return `
@@ -483,7 +489,7 @@ export function renderSlotMeterHtml(pk, { compact = false } = {}) {
         <span><i class="slot-dot" style="background:${s.color}"></i>${s.label}</span>
         <span>${s.level === 'closed' ? 'Temporarily closed' : `${s.pctOccupied}% occupied`}</span>
       </div>
-      ${Number.isFinite(Date.parse(pk?.last_updated)) ? `<div class="slot-updated"><span>Last updated:</span> ${updateTimeHtml(pk.last_updated)}</div>` : ''}
+      ${Number.isFinite(Date.parse(updated)) ? `<div class="slot-updated${pk.is_stale ? ' is-old' : ''}"><span>${ownTime ? 'This lot saved:' : 'Parking last updated:'}</span> ${updateTimeHtml(updated)}</div>` : ''}
       ${breakdownChips ? `<div class="slot-vbreakdown">${breakdownChips}</div>` : ''}
     </div>
   `;
