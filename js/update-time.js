@@ -15,6 +15,10 @@ export function formatUpdateTime(iso) {
 export function timeAgo(iso) {
   const min = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 60000));
   const f = new Intl.RelativeTimeFormat(document.documentElement.lang || 'en', { numeric: 'always' });
+  if (min < 1) {
+    const now = new Intl.RelativeTimeFormat(document.documentElement.lang || 'en', { numeric: 'auto' }).format(0, 'second');
+    return now === 'now' ? 'just now' : now;
+  }
   if (min < 60) return f.format(-min, 'minute');
   return min < 48 * 60 ? f.format(-Math.floor(min / 60), 'hour') : f.format(-Math.floor(min / 1440), 'day');
 }
