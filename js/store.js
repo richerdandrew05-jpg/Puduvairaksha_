@@ -8,6 +8,7 @@
  */
 
 import { updateTimeHtml } from './update-time.js';
+import { vehicleSpaceHtml } from './vehicle-slots.js';
 import { apiAsset, apiRequest } from './api.js';
 
 const LIVE_KEY = 'pr_live_state_v1';
@@ -467,7 +468,8 @@ export function renderSlotMeterHtml(pk, { compact = false, ownTime = false } = {
   const heavy = Math.max(0, Math.round(Number(pk?.capacity_heavy) || 0));
   const cars = Math.max(0, Math.round(Number(pk?.capacity_cars) || 0));
   const twoW = Math.max(0, Math.round(Number(pk?.capacity_2w) || 0));
-  const breakdownChips = [
+  const split = vehicleSpaceHtml(pk);
+  const breakdownChips = split ? '' : [
     heavy > 0 ? `<span class="slot-vchip"><b>Heavy</b></span>` : '',
     cars > 0 ? `<span class="slot-vchip"><b>Cars</b></span>` : '',
     twoW > 0 ? `<span class="slot-vchip"><b>2W</b></span>` : '',
@@ -489,6 +491,7 @@ export function renderSlotMeterHtml(pk, { compact = false, ownTime = false } = {
         <span><i class="slot-dot" style="background:${s.color}"></i>${s.label}</span>
         <span>${s.level === 'closed' ? 'Temporarily closed' : `${s.pctOccupied}% occupied`}</span>
       </div>
+      ${split}
       ${Number.isFinite(Date.parse(updated)) ? `<div class="slot-updated${pk.is_stale ? ' is-old' : ''}"><span>${ownTime ? 'This lot saved:' : 'Parking last updated:'}</span> ${updateTimeHtml(updated)}</div>` : ''}
       ${breakdownChips ? `<div class="slot-vbreakdown">${breakdownChips}</div>` : ''}
     </div>
