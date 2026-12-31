@@ -476,11 +476,12 @@ export function renderSlotMeterHtml(pk, { compact = false, ownTime = false } = {
   ].filter(Boolean).join('');
 
   return `
-    <div class="slot-meter slot-meter-${s.level} ${compact ? 'is-compact' : ''}" role="group" aria-label="Parking space availability: ${s.level === 'closed' ? 'Closed' : `${s.pctAvailable}% available`}">
+    <div class="slot-meter slot-meter-${s.level} ${compact ? 'is-compact' : ''} ${split ? 'has-split' : ''}" role="group" aria-label="Parking space availability: ${s.level === 'closed' ? 'Closed' : `${s.pctAvailable}% available`}">
+      ${split}
       <div class="slot-meter-head">
         <div class="slot-meter-numbers">
           <strong class="slot-avail-num">${s.level === 'closed' ? '0%' : `${s.pctAvailable}%`}</strong>
-          <span class="slot-of">${s.level === 'closed' ? 'closed' : 'space available'}</span>
+          <span class="slot-of">${s.level === 'closed' ? 'closed' : split ? 'overall space available' : 'space available'}</span>
         </div>
         <span class="slot-meter-pct" style="background:${s.color}">${s.level === 'closed' ? 'Closed' : `${s.pctAvailable}% free`}</span>
       </div>
@@ -491,7 +492,6 @@ export function renderSlotMeterHtml(pk, { compact = false, ownTime = false } = {
         <span><i class="slot-dot" style="background:${s.color}"></i>${s.label}</span>
         <span>${s.level === 'closed' ? 'Temporarily closed' : `${s.pctOccupied}% occupied`}</span>
       </div>
-      ${split}
       ${Number.isFinite(Date.parse(updated)) ? `<div class="slot-updated${pk.is_stale ? ' is-old' : ''}"><span>${ownTime ? 'This lot saved:' : 'Parking last updated:'}</span> ${updateTimeHtml(updated)}</div>` : ''}
       ${breakdownChips ? `<div class="slot-vbreakdown">${breakdownChips}</div>` : ''}
     </div>
