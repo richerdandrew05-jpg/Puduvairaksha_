@@ -11,4 +11,4 @@ Vehicle numbers and the key live only in `sender/bus-settings.json` on that comp
 
 Tests: `npx wrangler` must be available, then `node --test test/buses.test.mjs`.
 
-To turn it off: remove the route `puduvairaksha.in/api/buses`, or delete the Worker `puduvairaksha-buses`. The Shuttles page then looks as it did before.
+To turn it off: remove the route `puduvairaksha.in/api/buses*`, or delete the Worker `puduvairaksha-buses`. The Shuttles page then looks as it did before.
