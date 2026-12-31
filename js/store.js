@@ -7,6 +7,7 @@
  * 4. Optional 1-click remote publish to GitHub Contents API (data/live.json)
  */
 
+import { updateTimeHtml } from './update-time.js';
 import { apiAsset, apiRequest } from './api.js';
 
 const LIVE_KEY = 'pr_live_state_v1';
@@ -482,6 +483,7 @@ export function renderSlotMeterHtml(pk, { compact = false } = {}) {
         <span><i class="slot-dot" style="background:${s.color}"></i>${s.label}</span>
         <span>${s.level === 'closed' ? 'Temporarily closed' : `${s.pctOccupied}% occupied`}</span>
       </div>
+      ${Number.isFinite(Date.parse(pk?.last_updated)) ? `<div class="slot-updated"><span>Last updated:</span> ${updateTimeHtml(pk.last_updated)}</div>` : ''}
       ${breakdownChips ? `<div class="slot-vbreakdown">${breakdownChips}</div>` : ''}
     </div>
   `;
