@@ -349,6 +349,8 @@ function updateSyncBanner() {
   const offline = navigator.onLine ? '' : 'Offline. ';
   if (live) {
     bar.innerHTML = `<strong>Live Information:</strong> Updated ${escapeHtml(formatIstTimestamp(info.updated_at))}`;
+  } else if (info.source === 'backup') {
+    bar.innerHTML = `<strong>${offline}Parking is not live:</strong> Spaces last updated by the parking team on ${escapeHtml(formatIstTimestamp(info.updated_at))}.`;
   } else if (info.source === 'last_known') {
     bar.innerHTML = `<strong>${offline}Parking is not live:</strong> Showing the last known spaces from ${escapeHtml(formatIstTimestamp(info.fetched_at))}. They may have changed.`;
   } else {

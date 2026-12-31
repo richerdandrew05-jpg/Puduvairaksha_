@@ -1,0 +1,15 @@
+{
+  "updated_at": null,
+  "lots": {
+    "P1": { "available_slots": 2000, "total_slots": 2000, "availability_status": "open" },
+    "P2": { "available_slots": 4900, "total_slots": 4900, "availability_status": "open" },
+    "P3": { "available_slots": 1050, "total_slots": 1050, "availability_status": "open" },
+    "P4": { "available_slots": 1000, "total_slots": 1000, "availability_status": "open" },
+    "P5": { "available_slots": 600, "total_slots": 600, "availability_status": "open" },
+    "P6": { "available_slots": 600, "total_slots": 600, "availability_status": "open" },
+    "P7": { "available_slots": 550, "total_slots": 550, "availability_status": "open" },
+    "P8": { "available_slots": 600, "total_slots": 600, "availability_status": "open" },
+    "P9": { "available_slots": 200, "total_slots": 200, "availability_status": "open" },
+    "P10": { "available_slots": 600, "total_slots": 600, "availability_status": "open" }
+  }
+}
