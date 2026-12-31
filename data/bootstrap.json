@@ -702,6 +702,23 @@
       "status": "confirmed_operational"
     },
     {
+      "id": 123,
+      "type": "water",
+      "name": "Drinking Water Tank — Promenade Beach",
+      "address": "Beach Road promenade (sea side), near the Tourism Info Centre",
+      "phone": "",
+      "hours": "Not confirmed — check on the spot",
+      "lat": 11.9291643,
+      "lon": 79.8351951,
+      "accessible": 0,
+      "verified_status": "confirmed_operational",
+      "classification": "temporary",
+      "photo_url": "./assets/facilities/drinking-water-promenade.jpg",
+      "verification_source": "Pondicherry Municipality tank, seen on site",
+      "last_verified": "2026-12-31",
+      "status": "confirmed_operational"
+    },
+    {
       "id": 28,
       "type": "water",
       "name": "Drinking Water & Rest — Botanical Garden",

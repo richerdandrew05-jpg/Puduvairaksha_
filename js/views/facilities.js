@@ -51,7 +51,7 @@ export function renderFacilities(container, ctx) {
   const customTypes = [...new Set(facilities.map((f) => f.type).filter((t) => t && !knownKeys.has(t)))];
   const TYPES = [...BASE_TYPES, ...customTypes.map((t) => [t, prettyType(t)])];
 
-  let activeSection = 'all'; // 'all' | 'parking' | 'facilities'
+  let activeSection = 'all'; // 'all' | 'parking' | 'water' | 'facilities'
   let activeType = 'all';
   let classFilter = 'all';
   let accessibleOnly = false;
@@ -159,6 +159,26 @@ export function renderFacilities(container, ctx) {
       </section>
     `;
 
+    const waterPoints = facilities.filter((f) => f.type === 'water');
+    const waterSectionHtml = waterPoints.length ? `
+      <section aria-labelledby="waterHeading" style="margin-bottom:20px">
+        <h2 id="waterHeading" style="margin:0 0 8px;font-family:var(--display);color:var(--navy)">Drinking Water (${waterPoints.length})</h2>
+        <div class="card-grid">
+          ${waterPoints.map((f) => `
+            <article class="card" style="display:flex;flex-direction:column;border-top:4px solid #0284c7">
+              ${f.photo_url ? `<img class="fac-card-img" src="${escapeHtml(f.photo_url)}" alt="${escapeHtml(f.name)}" loading="lazy">` : ''}
+              <h3>${escapeHtml(f.name)}</h3>
+              <p>${escapeHtml(f.address)}</p>
+              <div style="font-size:12px;color:var(--ink-soft);margin-bottom:12px"><strong>Hours:</strong> ${escapeHtml(f.hours || 'Verify locally')}</div>
+              <div class="btn-row" style="margin-top:auto">
+                <a class="btn btn-secondary btn-sm" href="#/maps?lat=${f.lat}&lon=${f.lon}&label=${encodeURIComponent(f.name)}">Map</a>
+                <a class="btn btn-primary btn-sm" href="${escapeHtml(f.navigation_url || directionsUrl(f, 'walking'))}" target="_blank" rel="noopener">Walk</a>
+              </div>
+            </article>`).join('')}
+        </div>
+      </section>
+    ` : '';
+
     const facilitiesSectionHtml = `
       <section aria-labelledby="facListHeading">
         <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px">
@@ -236,9 +256,11 @@ export function renderFacilities(container, ctx) {
           <button class="tab-btn ${activeSection === 'all' ? 'active' : ''}" data-fsec="all">Overview (Space + Facilities)</button>
           <button class="tab-btn ${activeSection === 'parking' ? 'active' : ''}" data-fsec="parking">Parking Space (${freePct} Free)</button>
           <button class="tab-btn ${activeSection === 'facilities' ? 'active' : ''}" data-fsec="facilities">Facilities &amp; Lactation (${facilities.length})</button>
+          ${waterPoints.length ? `<button class="tab-btn ${activeSection === 'water' ? 'active' : ''}" data-fsec="water">Drinking Water (${waterPoints.length})</button>` : ''}
         </div>
 
         ${activeSection === 'all' || activeSection === 'parking' ? parkingSectionHtml : ''}
+        ${activeSection === 'all' || activeSection === 'water' ? waterSectionHtml : ''}
         ${activeSection === 'all' || activeSection === 'facilities' ? facilitiesSectionHtml : ''}
       </div>
     `;
