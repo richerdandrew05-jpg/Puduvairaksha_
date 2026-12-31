@@ -16,7 +16,7 @@ function left() {
 
 export function renderHome(container, ctx) {
   clearInterval(timer);
-  const { data, lang, canInstall, triggerInstall, openLanguagePopup, openTravellerPicker } = ctx;
+  const { data, lang, canInstall, installLabel, triggerInstall, openLanguagePopup, openTravellerPicker } = ctx;
   const T = (k) => escapeHtml(t(k, lang));
   const anns = (data.announcements || []).filter(isItemPublicVisible).slice(0, 4);
   const parked = getParked();
