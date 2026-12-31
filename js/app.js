@@ -2,6 +2,7 @@
 import { escapeHtml } from './api.js';
 import { getLang, hasChosenLang, LANGUAGES, setLang, t } from './i18n.js';
 import { translatePage } from './translate.js';
+import { refreshTimesAgo, updateTimeHtml } from './update-time.js';
 import { renderHome } from './views/home.js';
 import { renderMaps } from './views/maps.js';
 import { renderShuttles } from './views/shuttles.js';
@@ -348,7 +349,7 @@ function updateSyncBanner() {
   bar.classList.toggle('stale', !live);
   const offline = navigator.onLine ? '' : 'Offline. ';
   if (live) {
-    bar.innerHTML = `<strong>Live Information:</strong> Updated ${escapeHtml(formatIstTimestamp(info.updated_at))}`;
+    bar.innerHTML = `<i class="live-dot"></i><strong>Parking last updated:</strong> ${updateTimeHtml(info.updated_at)}`;
   } else if (info.source === 'backup') {
     bar.innerHTML = `<strong>${offline}Parking is not live:</strong> Spaces last updated by the parking team on ${escapeHtml(formatIstTimestamp(info.updated_at))}.`;
   } else if (info.source === 'last_known') {
@@ -358,6 +359,8 @@ function updateSyncBanner() {
   }
 }
 
+
+setInterval(refreshTimesAgo, 30 * 1000);
 
 function updateNetworkUI() {
   const online = navigator.onLine;

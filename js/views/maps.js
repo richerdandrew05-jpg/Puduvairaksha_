@@ -42,15 +42,11 @@ const STATUS = {
   filling_up: ['badge-warn', 'Filling up'], limited: ['badge-warn', 'Filling up'],
   full: ['badge-danger', 'Full'], closed: ['badge-navy', 'Closed'],
 };
-function isToday(iso) {
-  const day = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-  return day(iso) === day(Date.now());
-}
 function parkingStatusBadge(pk) {
   const st = STATUS[pk.availability_status];
   if (!st) return '';
-  const at = new Date(pk.last_updated).toLocaleString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata', ...(isToday(pk.last_updated) ? {} : { day: 'numeric', month: 'short' }) });
-  return `<span class="badge ${pk.is_stale ? 'badge-muted' : st[0]}">${st[1]}, ${pk.is_stale ? 'old update from' : 'updated'} ${escapeHtml(at)}</span>`;
+  // The time itself is in the space meter above.
+  return `<span class="badge ${pk.is_stale ? 'badge-muted' : st[0]}">${st[1]}${pk.is_stale ? ' (old update)' : ''}</span>`;
 }
 
 function lotPicture(pk) {
