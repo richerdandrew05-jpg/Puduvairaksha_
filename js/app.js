@@ -62,15 +62,21 @@ function isStandalone() {
 function isIOS() {
   return /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !window.MSStream;
 }
+
 function openIosInstallGuide() {
-  openModal('INSTALL ON IPHONE / IPAD', 'Add Puduvai Raksha to Home Screen', `
-    <p style="font-size:14px;color:var(--ink-soft);margin-top:0">Install as a fast, offline-ready app directly from Safari — no App Store needed:</p>
-    <ol style="padding-left:20px;font-size:14px;color:var(--navy);display:grid;gap:9px;margin:10px 0 14px">
-      <li>Tap the <strong>Share</strong> button <span class="badge badge-teal">⎋</span> at the bottom of Safari.</li>
-      <li>Scroll down and tap <strong>Add to Home Screen</strong> <span class="badge badge-gold">＋</span>.</li>
+  openModal('INSTALL APP', 'Install Puduvai Raksha on iPhone', `
+    <p style="font-size:14px;color:var(--ink-soft);margin-top:0">
+      Follow these simple steps to install Puduvai Raksha:
+    </p>
+    <ol style="padding-left:20px;font-size:14px;color:var(--navy);display:grid;gap:12px;margin:10px 0 14px">
+      <li>Make sure this website is open in <strong>Safari</strong>.</li>
+      <li>Tap the <strong>Share</strong> icon.</li>
+      <li>Select <strong>Add to Home Screen</strong>.</li>
       <li>Tap <strong>Add</strong> in the top-right corner.</li>
     </ol>
-    <div class="notice notice-info" style="margin:0">Once added, Puduvai Raksha opens full-screen and stays available even with weak or zero mobile signal.</div>
+    <div class="notice notice-info" style="margin:0">
+      Puduvai Raksha will appear on your iPhone Home Screen.
+    </div>
   `);
 }
 
