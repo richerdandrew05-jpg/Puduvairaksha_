@@ -62,7 +62,7 @@ test('sign-in sets a protected cookie and never returns secrets', async () => {
   assert.ok(!JSON.stringify(res.body).includes(PASSWORD));
   superCookie = res.cookie;
   const token = superCookie.split('=')[1];
-  assert.equal(server.sql(`SELECT COUNT(*) AS n FROM admin_sessions WHERE token_hash = '${token}'`)[0].n, 0);
+  assert.equal(server.sql(`SELECT COUNT(*) AS n FROM parking_admin_sessions WHERE token_hash = '${token}'`)[0].n, 0);
   assert.equal((await call('GET', '/api/admin/session', { cookie: superCookie })).body.session.role, 'primary_admin');
 });
 
@@ -178,7 +178,7 @@ test('repeating the migration changes nothing and does not bring back a deleted 
   const dump = () => JSON.stringify(server.sql('SELECT * FROM parking_lots ORDER BY id')) + JSON.stringify(server.sql('SELECT * FROM site_data ORDER BY key'));
   const before = dump();
   server.runFile('migrations/0001_init.sql');
-  server.runFile('migrations/0002_seed_parking.sql');
+  server.runFile('migrations/0003_seed_parking.sql');
   assert.equal(dump(), before);
 });
 
@@ -187,7 +187,7 @@ test('signing out ends the session; expired sessions are refused', async () => {
   assert.equal((await call('POST', '/api/admin/logout', { cookie })).status, 200);
   assert.equal((await call('GET', '/api/admin/session', { cookie })).status, 401);
   const other = await signIn('superadmin', PASSWORD);
-  server.sql('UPDATE admin_sessions SET expires_at = 1');
+  server.sql('UPDATE parking_admin_sessions SET expires_at = 1');
   assert.equal((await call('GET', '/api/admin/parking', { cookie: other.cookie })).status, 401);
 });
 
@@ -196,4 +196,17 @@ test('repeated wrong passcodes are blocked, even when sent together', async () =
   assert.equal(tries.filter((t) => t.status === 401).length, 10);
   assert.equal(tries.filter((t) => t.status === 429).length, 4);
   assert.equal((await signIn('superadmin', PASSWORD)).status, 429);
+});
+
+test('migrating over an existing parking_lots table keeps its rows', async () => {
+  const kept = { ...source.parking[0], available_slots: 123 };
+  const second = await startWorker({ port: 8798, existing: kept });
+  try {
+    const { parking } = await (await fetch(`${second.url}/api/parking`)).json();
+    assert.equal(parking.length, 10);
+    assert.deepEqual(parking.find((p) => p.id === 11), kept);
+    assert.equal(second.sql("SELECT version FROM parking_lots WHERE id = '11'")[0].version, 1);
+  } finally {
+    second.stop();
+  }
 });

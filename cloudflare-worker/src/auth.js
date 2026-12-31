@@ -99,10 +99,10 @@ export async function login(request, env, body) {
   const token = random(32);
   const expires = now() + SESSION_SECONDS;
   await env.DB.batch([
-    env.DB.prepare('INSERT INTO admin_sessions (token_hash, username, credential, expires_at, created_at) VALUES (?, ?, ?, ?, ?)')
+    env.DB.prepare('INSERT INTO parking_admin_sessions (token_hash, username, credential, expires_at, created_at) VALUES (?, ?, ?, ?, ?)')
       .bind(await hmac(env, `session:${token}`), account.username, account.hash, expires, new Date().toISOString()),
     env.DB.prepare('DELETE FROM login_attempts WHERE client = ? OR window_start <= ?').bind(client, windowStart),
-    env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at <= ?').bind(now()),
+    env.DB.prepare('DELETE FROM parking_admin_sessions WHERE expires_at <= ?').bind(now()),
     auditStatement(env, account, { section: 'auth', item: account.username, action: 'login', details: 'Signed into Operations Console' }),
   ]);
   return { session: publicSession(account, expires), cookie: cookie(token, SESSION_SECONDS) };
@@ -116,7 +116,7 @@ function readToken(request) {
 export async function getSession(request, env) {
   const token = readToken(request);
   if (!token || !env.ADMIN_PASSWORD || !env.SESSION_SECRET) return null;
-  const row = await env.DB.prepare('SELECT username, credential, expires_at FROM admin_sessions WHERE token_hash = ? AND expires_at > ?')
+  const row = await env.DB.prepare('SELECT username, credential, expires_at FROM parking_admin_sessions WHERE token_hash = ? AND expires_at > ?')
     .bind(await hmac(env, `session:${token}`), now()).first();
   if (!row) return null;
   const account = await findAccount(env, row.username);
@@ -135,7 +135,7 @@ export async function logout(request, env) {
   const token = readToken(request);
   if (token && env.SESSION_SECRET) {
     const session = await getSession(request, env);
-    const work = [env.DB.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').bind(await hmac(env, `session:${token}`))];
+    const work = [env.DB.prepare('DELETE FROM parking_admin_sessions WHERE token_hash = ?').bind(await hmac(env, `session:${token}`))];
     if (session) work.push(auditStatement(env, session, { section: 'auth', item: session.username, action: 'logout', details: 'Signed out' }));
     await env.DB.batch(work);
   }

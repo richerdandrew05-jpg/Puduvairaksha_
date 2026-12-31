@@ -1,4 +1,4 @@
-// Writes migrations/0002_seed_parking.sql from data/bootstrap.json: node scripts/build-seed.mjs
+// Writes migrations/0003_seed_parking.sql from data/bootstrap.json: node scripts/build-seed.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const data = JSON.parse(readFileSync(new URL('../../data/bootstrap.json', import.meta.url), 'utf8'));
@@ -15,5 +15,5 @@ const sql = [
   `INSERT OR IGNORE INTO site_data (key, data_json, updated_at) VALUES ('parking_seed_v1', ${q(JSON.stringify({ lots: data.parking.length }))}, ${q(stamp)});`,
   '',
 ].join('\n');
-writeFileSync(new URL('../migrations/0002_seed_parking.sql', import.meta.url), sql);
+writeFileSync(new URL('../migrations/0003_seed_parking.sql', import.meta.url), sql);
 console.log(`Seed written for ${data.parking.length} lots.`);

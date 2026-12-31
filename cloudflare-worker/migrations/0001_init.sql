@@ -1,10 +1,9 @@
 -- Live parking schema. Safe to run more than once.
+-- parking_lots matches the table that already exists in production, so that table is reused as it is.
 CREATE TABLE IF NOT EXISTS parking_lots (
   id TEXT PRIMARY KEY,
   data_json TEXT NOT NULL,
-  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  version INTEGER NOT NULL DEFAULT 1,
-  updated_by TEXT NOT NULL DEFAULT 'migration'
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_parking_updated ON parking_lots(updated_at);
 
@@ -36,14 +35,14 @@ CREATE TABLE IF NOT EXISTS admin_users (
   invited_by TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS admin_sessions (
+CREATE TABLE IF NOT EXISTS parking_admin_sessions (
   token_hash TEXT PRIMARY KEY,
   username TEXT NOT NULL,
   credential TEXT NOT NULL,
   expires_at INTEGER NOT NULL,
   created_at TEXT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_admin_sessions_expiry ON admin_sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_parking_admin_sessions_expiry ON parking_admin_sessions(expires_at);
 
 CREATE TABLE IF NOT EXISTS login_attempts (
   client TEXT PRIMARY KEY,
