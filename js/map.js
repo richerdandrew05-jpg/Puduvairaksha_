@@ -200,18 +200,30 @@ export async function mountSmartMap(container, { center = [11.9338, 79.8335], zo
     const L = await loadLeaflet();
     container.innerHTML = '';
     const map = L.map(container, { scrollWheelZoom: false }).setView(center, zoom);
-    // Saved street map of the town underneath, so the map works with no signal. Live tiles go on top.
     map.attributionControl.setPrefix('');
-    L.imageOverlay('assets/map-puducherry.jpg', [[11.906198, 79.799], [11.9588, 79.8412955]], {
-      attribution: '&copy; OpenStreetMap contributors',
-    }).addTo(map);
+    // Saved street map underneath, so the map works with no signal. Live tiles go on top.
+    let savedBounds = [[11.906198, 79.799], [11.9588, 79.8412955]];
+    let onlySaved = false;
     const savedOnly = () => {
-      const b = [[11.906198, 79.799], [11.9588, 79.8412955]];
-      map.setMaxBounds(b);
-      map.setMinZoom(map.getBoundsZoom(b, true));
+      onlySaved = true;
+      map.setMaxBounds(savedBounds);
+      map.setMaxZoom(19);
+      map.setMinZoom(Math.min(13, map.getBoundsZoom(savedBounds, true)));
     };
-    if (!navigator.onLine) savedOnly();
-    else {
+    const savedMap = import('./offline-map.js')
+      .then((m) => m.offlineMapLayer(L))
+      .then(({ layer, bounds }) => { savedBounds = bounds; return layer; })
+      .catch(() => L.imageOverlay('assets/map-puducherry.jpg', savedBounds, { attribution: '&copy; OpenStreetMap contributors' }))
+      .then((layer) => {
+        // The page may have been redrawn while the saved map was loading.
+        if (!container.contains(map.getPane('mapPane'))) return;
+        layer.addTo(map);
+        if (onlySaved) savedOnly();
+      });
+    if (!navigator.onLine) {
+      onlySaved = true;
+      await savedMap;
+    } else {
       const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
       tiles.on('tileerror', () => { if (map.hasLayer(tiles)) { map.removeLayer(tiles); savedOnly(); } });
     }
