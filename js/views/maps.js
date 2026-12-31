@@ -3,7 +3,8 @@ import { escapeHtml } from '../api.js';
 import { t } from '../i18n.js';
 import { icon } from '../icons.js';
 import { getParked, setParked, directionsUrl, qrUrl } from '../parked.js';
-import { getAggregateParkingStats, isItemPublicVisible, renderSlotMeterHtml, sortParkingBySpace, statusBadgeMeta } from '../store.js';
+import { getAggregateParkingStats, getParkingSlotStats, isItemPublicVisible, renderSlotMeterHtml, sortParkingBySpace, statusBadgeMeta } from '../store.js';
+import { sortByVehicle } from '../vehicle-slots.js';
 import { mountSmartMap, fetchRoutes, haversineKm } from '../map.js';
 import { renderQRSvg, downloadQRPng } from '../qrcode.js';
 
@@ -125,7 +126,11 @@ export async function renderMaps(container, ctx, params) {
     if (vehicleFilter === '4W') sortedParking = sortedParking.filter((p) => p.vehicle_types.includes('4W') || p.vehicle_types === 'both');
     if (vehicleFilter === '2W') sortedParking = sortedParking.filter((p) => p.vehicle_types.includes('2W') || p.vehicle_types === 'both');
     if (userPos) sortedParking.sort((a, b) => a.distKm - b.distKm);
-    else sortedParking = sortParkingBySpace(sortedParking);
+    else {
+      sortedParking = sortParkingBySpace(sortedParking);
+      const type = { '4W': 'cars', '2W': '2w', heavy: 'heavy' }[vehicleFilter];
+      if (type) sortedParking = sortByVehicle(sortedParking, type, (pk) => { const s = getParkingSlotStats(pk); return s.level === 'closed' ? -2 : s.hasCapacity ? s.pctAvailable : -1; });
+    }
 
     return `
           <div class="slot-overall-meter slot-overall-light" role="group" aria-label="Total parking availability">

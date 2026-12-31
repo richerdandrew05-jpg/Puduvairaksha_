@@ -26,6 +26,7 @@ import {
   saveSyncConfig,
   statusBadgeMeta,
 } from '../store.js';
+import { setAllVehicleSpace, setVehicleSpace, vehicleSpace, vehicleTypes } from '../vehicle-slots.js';
 import { directionsUrl, qrUrl } from '../parked.js';
 import { renderQRSvg } from '../qrcode.js';
 
@@ -90,6 +91,25 @@ function readImageCompressed(file, maxWidth = 960, quality = 0.78) {
     };
     reader.readAsDataURL(file);
   });
+}
+
+/* One row for each vehicle type. Until a lot is saved this way once, every row starts at the overall percentage. */
+function splitInputs(pk, types, stats) {
+  const space = vehicleSpace(pk);
+  return `
+                  ${space || stats.level === 'closed' ? '' : '<p class="admin-split-note">Cars and bikes are not entered separately yet. Check each number, then press Save.</p>'}
+                  ${types.map((t) => {
+                    const step = (n) => (space ? `<button class="btn btn-outline btn-xs" data-split-delta="${pk.id}:${t.key}:${n}">${n > 0 ? '+' : ''}${n}%</button>` : '');
+                    const pct = space ? space.find((x) => x.key === t.key).pct : stats.pctAvailable;
+                    return `
+                  <div class="admin-split-row">
+                    <b>${t.label}</b>
+                    ${step(-10)}
+                    <input type="number" min="0" max="100" data-split-inp="${pk.id}:${t.key}" value="${pct}" aria-label="${t.label}: free space percentage for P${escapeHtml(pk.lot_no)}">
+                    <span>%</span>
+                    ${step(10)}
+                  </div>`;
+                  }).join('')}`;
 }
 
 function syncStatusFromSlots(pk) {
@@ -952,6 +972,7 @@ export async function renderAdmin(container, ctx) {
           ${db.parking.map((pk) => {
             const st = statusBadgeMeta(pk.disabled ? 'disabled' : pk.status);
             const s = getParkingSlotStats(pk);
+            const types = vehicleTypes(pk);
             return `
               <article class="card">
                 <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px">
@@ -965,12 +986,13 @@ export async function renderAdmin(container, ctx) {
                 ${renderSlotMeterHtml(pk, { compact: true, ownTime: true })}
 
                 <div class="admin-slot-bar" aria-label="Quick space percentage update for P${escapeHtml(pk.lot_no)}">
+                  ${types.length > 1 ? splitInputs(pk, types, s) : `
                   <button class="btn btn-outline btn-xs" data-slot-delta="${pk.id}:-10">-10%</button>
                   <button class="btn btn-outline btn-xs" data-slot-delta="${pk.id}:-5">-5%</button>
                   <input type="number" min="0" max="100" data-slot-pct-inp="${pk.id}" value="${s.level === 'closed' ? 0 : s.pctAvailable}" title="Available space percentage" aria-label="Available space percentage">
                   <span>%</span>
                   <button class="btn btn-outline btn-xs" data-slot-delta="${pk.id}:5">+5%</button>
-                  <button class="btn btn-outline btn-xs" data-slot-delta="${pk.id}:10">+10%</button>
+                  <button class="btn btn-outline btn-xs" data-slot-delta="${pk.id}:10">+10%</button>`}
                   <button class="btn btn-primary btn-xs" data-slot-save="${pk.id}">Save</button>
                   <button class="btn btn-danger btn-xs" data-slot-preset="${pk.id}:full">Full</button>
                   <button class="btn btn-secondary btn-xs" data-slot-preset="${pk.id}:open">Empty</button>
@@ -1561,7 +1583,8 @@ export async function renderAdmin(container, ctx) {
       saveToDatabase('All lots marked open (100% free)', async () => {
         const failed = [];
         for (const pk of db.parking) {
-          const changes = { availability_status: 'open', ...(pk.total_slots > 0 ? { available_slots: pk.total_slots } : {}) };
+          const changes = { ...pk, availability_status: 'open', ...(pk.total_slots > 0 ? { available_slots: pk.total_slots } : {}) };
+          if (vehicleTypes(pk).length) setAllVehicleSpace(changes, 100);
           try { await putLot(pk, changes); } catch (err) { failed.push(`P${pk.lot_no} (${err.message})`); }
         }
         if (failed.length) throw new Error(`${db.parking.length - failed.length} of ${db.parking.length} lots were updated. Not updated: ${failed.join('; ')}`);
@@ -1576,6 +1599,24 @@ export async function renderAdmin(container, ctx) {
       const label = work(next, total);
       saveToDatabase(`${pk.name}, ${label}`, () => putLot(pk, next));
     };
+    /* Cars, bikes and buses separately: saves the numbers of every row of the lot. */
+    const saveSplit = (id, changeKey = '', change = 0) => quickUpdate(id, (next) => {
+      const pcts = {};
+      const names = vehicleTypes(next).map((t) => {
+        const typed = Math.round(Number(container.querySelector(`[data-split-inp="${id}:${t.key}"]`).value) || 0);
+        pcts[t.key] = Math.max(0, Math.min(100, typed + (t.key === changeKey ? change : 0)));
+        return `${t.label} ${pcts[t.key]}%`;
+      });
+      setVehicleSpace(next, pcts);
+      next.availability_status = syncStatusFromSlots({ ...next, availability_status: 'open' });
+      return `${names.join(', ')} free`;
+    });
+    container.querySelectorAll('[data-split-delta]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const [id, key, change] = b.dataset.splitDelta.split(':');
+        saveSplit(id, key, Number(change));
+      })
+    );
     container.querySelectorAll('[data-slot-delta]').forEach((b) =>
       b.addEventListener('click', () => {
         const [id, deltaStr] = b.dataset.slotDelta.split(':');
@@ -1590,6 +1631,7 @@ export async function renderAdmin(container, ctx) {
     container.querySelectorAll('[data-slot-save]').forEach((b) =>
       b.addEventListener('click', () => {
         const id = b.dataset.slotSave;
+        if (container.querySelector(`[data-split-inp^="${id}:"]`)) { saveSplit(id); return; }
         quickUpdate(id, (next, total) => {
           const pct = Math.max(0, Math.min(100, Math.round(Number(container.querySelector(`[data-slot-pct-inp="${id}"]`).value) || 0)));
           next.available_slots = Math.round((pct / 100) * total);
@@ -1603,6 +1645,7 @@ export async function renderAdmin(container, ctx) {
         const [id, preset] = b.dataset.slotPreset.split(':');
         quickUpdate(id, (next, total) => {
           next.available_slots = preset === 'open' ? total : 0;
+          if (vehicleTypes(next).length) setAllVehicleSpace(next, preset === 'open' ? 100 : 0);
           next.availability_status = preset;
           return `${preset.toUpperCase()} (${preset === 'open' ? 100 : 0}% free)`;
         });
