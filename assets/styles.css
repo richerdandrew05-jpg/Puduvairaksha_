@@ -911,12 +911,18 @@ body { padding-bottom: 0 !important; } .site-footer { margin-top: 26px; padding-
   margin-right: 5px;
   vertical-align: middle;
 }
-.slot-split { display: grid; gap: 7px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #DCE5EE; }
-.slot-split-row { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; gap: 9px; align-items: center; font-size: 14px; color: var(--navy); }
-.slot-split-row > b { min-width: 46px; }
-.slot-split-row > strong { min-width: 72px; text-align: right; }
+/* Shown first and largest when cars and bikes were updated separately */
+.slot-split { display: grid; gap: 7px; margin-bottom: 11px; }
+.slot-split-row {
+  display: grid; grid-template-columns: auto minmax(30px, 1fr) auto; gap: 10px; align-items: center;
+  padding: 9px 11px; border-radius: 10px; background: #fff; border: 2px solid currentColor;
+  font-size: 18px;
+}
+.slot-split-row > b { min-width: 58px; color: var(--navy); }
+.slot-split-row > strong { min-width: 88px; text-align: right; }
 .slot-split-track { height: 9px; border-radius: 999px; background: #DCE5EE; overflow: hidden; }
-.slot-split-track i { display: block; height: 100%; border-radius: 999px; }
+.slot-split-track i { display: block; height: 100%; border-radius: 999px; background: currentColor; }
+.slot-meter.has-split .slot-avail-num { font-size: 16px; }
 .slot-disclaimer {
   margin: 12px 0 0;
   font-size: 12px;

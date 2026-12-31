@@ -15,12 +15,12 @@ export function vehicleTypes(pk) {
   return types.reduce((sum, t) => sum + t.total, 0) === count(pk?.total_slots) ? types : [];
 }
 
-/* Free space for each type, or null when it is not known. An update that gave only one number for the whole
+/* Free space for each type, or null when the overall percentage was the last thing saved. Any other update that gave only one number for the whole
  * lot (the backup sheet, or the edit form) no longer matches the sum, so old values are never shown. */
 export function vehicleSpace(pk) {
   const types = vehicleTypes(pk);
-  if (!types.length || pk.unconfirmed || pk.availability_status === 'closed' || pk.status === 'closed') return null;
-  const free = types.length === 1 ? [pk.available_slots] : types.map((t) => pk[`free_${t.key}`]);
+  if (types.length < 2 || pk.unconfirmed || pk.availability_status === 'closed' || pk.status === 'closed') return null;
+  const free = types.map((t) => pk[`free_${t.key}`]);
   if (!free.every((n, i) => isCount(n, types[i].total))) return null;
   if (free.reduce((sum, n) => sum + n, 0) !== pk.available_slots) return null;
   if (pk.availability_status === 'full' && pk.available_slots > 0) return null;
@@ -38,9 +38,9 @@ export function setVehicleSpace(pk, percentages) {
   pk.available_slots = available;
 }
 
-/* Same free percentage for every type. */
-export function setAllVehicleSpace(pk, pct) {
-  setVehicleSpace(pk, Object.fromEntries(TYPES.map((t) => [t.key, pct])));
+/* Used when an administrator changes the overall percentage: visitors then see only that. */
+export function clearVehicleSpace(pk) {
+  for (const t of TYPES) if (pk[`free_${t.key}`] !== undefined) pk[`free_${t.key}`] = null;
 }
 
 /* Lots with the most free space for one vehicle type first. Lots without a separate number keep their place
@@ -56,10 +56,10 @@ export function vehicleSpaceHtml(pk) {
   const space = vehicleSpace(pk);
   if (!space) return '';
   return `<div class="slot-split">${space.map((t) => `
-        <div class="slot-split-row">
+        <div class="slot-split-row" style="color:${colour(t.pct)}">
           <b>${t.label}</b>
-          <span class="slot-split-track"><i style="width:${t.pct}%;background:${colour(t.pct)}"></i></span>
-          <strong style="color:${colour(t.pct)}">${t.free === 0 ? 'Full' : `${t.pct}% free`}</strong>
+          <span class="slot-split-track"><i style="width:${t.pct}%"></i></span>
+          <strong>${t.free === 0 ? 'Full' : `${t.pct}% free`}</strong>
         </div>`).join('')}
       </div>`;
 }
