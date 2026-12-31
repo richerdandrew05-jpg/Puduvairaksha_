@@ -130,7 +130,33 @@ function askForParking(maxWaitMs = 0) {
 
 /* Never throws. */
 export async function loadParking() {
-  return (await askForParking()) || lastKnownParking();
+  return (await askForParking()) || savedParking();
+}
+
+/* Used only while the API gives no answer, for example when Cloudflare's daily limit is used up:
+ * data/parking-backup.json is a plain website file that the team updates through GitHub.
+ * It is shown only when it is newer than what this device already knows, and is labelled as not live. */
+async function savedParking() {
+  const known = lastKnownParking();
+  if (known.source === 'live') return known;
+  try {
+    const res = await fetch('./data/parking-backup.json', { cache: 'no-cache' });
+    const backup = res.ok ? await res.json() : null;
+    const time = Date.parse(backup?.updated_at);
+    if (Number.isNaN(time) || time <= (Date.parse(known.updated_at) || 0)) return known;
+    return {
+      ...known,
+      parking: known.parking.map((pk) => {
+        const lot = backup.lots?.[`P${pk.lot_no}`];
+        return lot ? { ...pk, ...lot, unconfirmed: false, is_stale: false, last_updated: backup.updated_at } : pk;
+      }),
+      updated_at: backup.updated_at,
+      fetched_at: backup.updated_at,
+      source: 'backup',
+    };
+  } catch {
+    return known;
+  }
 }
 
 function lastKnownParking() {
@@ -223,7 +249,7 @@ export async function loadMergedData(baseDefaults) {
     source: navigator.onLine ? source : 'cached_offline',
   });
 
-  applyParking(base, (await parkingAnswer) || lastKnownParking());
+  applyParking(base, (await parkingAnswer) || (await savedParking()));
 
   return {
     ...base,
